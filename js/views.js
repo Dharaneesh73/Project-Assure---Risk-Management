@@ -490,9 +490,10 @@ window.RM = window.RM || {};
   };
 
   /* ========================================================
-     SIMULATION CENTRE (beginner)
+     MERIDIAN ORGANISATION SIMULATION (preserved original)
+     Reached from the Simulation Centre as the capstone card.
      ======================================================== */
-  V.simulation = function (c) {
+  V.simMeridian = function (c) {
     var sim = D.simulation;
     var sel = { l: 0, i: 0 };
     var identified = {};   // role index -> isRisk bool chosen
@@ -817,6 +818,374 @@ window.RM = window.RM || {};
       var q = this.value.toLowerCase().trim();
       c.querySelectorAll('#glossaryBody tr').forEach(function (tr) { tr.style.display = (!q || tr.dataset.term.indexOf(q) !== -1) ? '' : 'none'; });
     });
+  };
+
+  /* ========================================================
+     SIMULATION CENTRE — grid of 10 scenarios + interactive engine
+     ======================================================== */
+  var SIM_STAGES = [
+    { key: 'investigate', label: 'Investigate' },
+    { key: 'identify', label: 'Identify' },
+    { key: 'assess', label: 'Assess' },
+    { key: 'prioritise', label: 'Prioritise' },
+    { key: 'own', label: 'Ownership' },
+    { key: 'respond', label: 'Respond' },
+    { key: 'document', label: 'Document' }
+  ];
+  var RESPONSE_TYPES = [
+    { k: 'avoid', label: 'Avoid', hint: 'remove the cause so the risk cannot happen' },
+    { k: 'reduce', label: 'Reduce', hint: 'cut the likelihood and/or the impact' },
+    { k: 'transfer', label: 'Transfer', hint: 'share or shift the impact (contract, insurance)' },
+    { k: 'accept', label: 'Accept', hint: 'take it knowingly and hold a reserve' }
+  ];
+  function simLevelClass(l) { return l === 'Beginner' ? 'lvl-beg' : (l === 'Intermediate' ? 'lvl-int' : 'lvl-adv'); }
+  function bandIndex(name) { return ['Low', 'Moderate', 'High', 'Critical'].indexOf(name); }
+  function respLabel(k) { var t = RESPONSE_TYPES.filter(function (x) { return x.k === k; })[0]; return t ? t.label.toLowerCase() : (k || 'take no planned action'); }
+
+  // ---- The scenario grid ----
+  V.simulation = function (c) {
+    var sims = D.simulations || [];
+    var sc = S.simCounts();
+    var html = pageHead('Simulation Centre', 'Choose a scenario to practise end-to-end risk management. Every simulation ends with a detailed, honest evaluation of the decisions you made.');
+    html += '<div class="card pad-lg reveal in" style="border:1px solid #BAE6FD;background:var(--color-info-bg);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">' +
+      '<div><strong style="font-family:var(--font-head);font-size:16px">' + sc.done + ' of ' + sc.total + ' simulations completed</strong>' +
+      '<p class="muted" style="margin:4px 0 0;font-size:13px">Work through them in order — difficulty rises from Beginner to Advanced. Your progress and evaluation are saved for each one.</p></div>' +
+      '<span class="badge badge-progress">' + sims.length + ' simulations</span></div>';
+
+    html += '<div class="grid cols-2 reveal in" style="margin-top:18px">' + sims.map(function (s) {
+      var done = S.isSimDone(s.id), score = S.simScore(s.id);
+      return '<button class="card sim-card" data-sim="' + s.id + '" style="text-align:left;cursor:pointer">' +
+        '<div class="flex-between"><span class="sim-no">SIMULATION ' + (s.num < 10 ? '0' : '') + s.num + '</span>' +
+        '<span class="sim-lvl ' + simLevelClass(s.level) + '">' + U.esc(s.level) + '</span></div>' +
+        '<h3 style="font-family:var(--font-head);font-size:17px;margin:10px 0 2px;color:var(--color-primary)">' + U.esc(s.title) + '</h3>' +
+        '<p class="muted" style="font-size:12.5px;margin:0 0 10px">' + U.esc(s.dept) + '</p>' +
+        '<p style="font-size:13px;margin:0 0 14px;color:var(--color-ink)">' + U.esc(s.blurb) + '</p>' +
+        '<span class="sim-start">' + (done ? (I.check + ' Completed · ' + score + '% — review') : ('Start simulation ' + I.arrowRight)) + '</span>' +
+        '</button>';
+    }).join('') + '</div>';
+
+    // Preserved original organisation simulation, as a capstone
+    html += '<h2 style="margin:28px 0 12px;font-size:18px" class="reveal in">Capstone</h2>' +
+      '<div class="card pad-lg reveal in"><div class="flex-between" style="flex-wrap:wrap;gap:12px">' +
+      '<div><strong style="font-family:var(--font-head);font-size:16px">' + I.building + ' Meridian Commercial Tower</strong>' +
+      '<p class="muted" style="margin:6px 0 0;font-size:13px;max-width:62ch">The original organisation-wide simulation: read live departmental updates, separate risk from noise, score on the 5×5 and decide with consequences.</p></div>' +
+      '<button class="btn btn-secondary" id="simMeridianBtn" style="flex:none">Open capstone ' + I.arrowRight + '</button></div></div>';
+
+    c.innerHTML = html;
+    c.querySelectorAll('[data-sim]').forEach(function (b) { b.addEventListener('click', function () { go('#/simulation/' + b.dataset.sim); }); });
+    c.querySelector('#simMeridianBtn').addEventListener('click', function () { go('#/simulation/meridian'); });
+  };
+
+  // ---- The interactive engine for one scenario ----
+  V.simRun = function (c, id) {
+    var sim = (D.simulations || []).filter(function (s) { return s.id === id; })[0];
+    if (!sim) { go('#/simulation'); return; }
+    var si = 0;
+    var R = { asked: {}, identify: {}, assess: {}, priority: {}, owner: {}, respond: { strategy: null, actionIndex: null }, doc: null };
+    var topRisk = sim.risks.filter(function (r) { return r.priority === 1; })[0] || sim.risks[0];
+
+    function esc(s) { return U.esc(s); }
+    function round1(x) { return Math.round(x * 10) / 10; }
+    function short(s) { s = String(s); return s.length > 72 ? s.slice(0, 69) + '…' : s; }
+    function stakeholder(sid) { return sim.stakeholders.filter(function (s) { return s.id === sid; })[0]; }
+    function navBtn(label, enabled) { return '<button class="btn btn-primary mt-4" id="simGo" aria-disabled="' + (!enabled) + '">' + (label || 'Continue') + ' ' + I.arrowRight + '</button>'; }
+    function advance() { si++; if (si >= SIM_STAGES.length) { evaluate(); } else { frame(); } }
+
+    function frame() {
+      var back = '<button class="btn btn-ghost btn-sm" id="simBack" style="margin-bottom:12px">' + I.arrowLeft + ' Simulation Centre</button>';
+      var head = pageHead(sim.title, sim.dept + ' · ' + sim.level + ' simulation');
+      var brief = '<div class="card pad-lg reveal in" style="border:1px solid #BAE6FD;background:var(--color-info-bg)">' +
+        '<div class="flex-between"><strong style="font-family:var(--font-head);font-size:15px">Brief</strong><span class="sim-lvl ' + simLevelClass(sim.level) + '">' + esc(sim.level) + '</span></div>' +
+        '<p style="margin:8px 0 12px">' + esc(sim.context) + '</p>' +
+        '<div class="chip-row">' + sim.facts.map(function (f) { return '<span class="filter-chip" style="cursor:default">' + esc(f) + '</span>'; }).join('') + '</div></div>';
+      var step = '<div class="lesson-steps reveal in" style="margin-top:16px;flex-wrap:wrap">' + SIM_STAGES.map(function (s, i) {
+        return '<span class="step-dot ' + (si === i ? 'active' : (si > i ? 'done' : '')) + '">' + (i + 1) + ' · ' + s.label + '</span>';
+      }).join('') + '</div>';
+      c.innerHTML = back + head + brief + step + '<div id="simStage" class="mt-6"></div>';
+      c.querySelector('#simBack').addEventListener('click', function () { go('#/simulation'); });
+      renderStage();
+      window.scrollTo(0, 0);
+    }
+
+    function renderStage() {
+      var key = SIM_STAGES[si].key, st = c.querySelector('#simStage');
+      ({ investigate: stageInvestigate, identify: stageIdentify, assess: stageAssess, prioritise: stagePrioritise, own: stageOwn, respond: stageRespond, document: stageDocument })[key](st);
+    }
+
+    function stageInvestigate(st) {
+      var html = '<div class="card pad-lg"><div class="card-title">' + icTitle(I.users, 'Investigate — talk to your stakeholders') + '</div>' +
+        '<p class="muted">Ask questions to gather facts before you judge anything. Ask as many or as few as you think you need, then continue. What you ask is part of your evaluation.</p>';
+      sim.stakeholders.forEach(function (sh) {
+        var qs = sim.questions.filter(function (q) { return q.toId === sh.id; });
+        if (!qs.length) return;
+        html += '<div class="sim-person"><div class="flex" style="gap:10px;align-items:center;margin-bottom:8px"><span class="role-avatar">' + esc(sh.initial) + '</span><strong style="font-family:var(--font-head)">' + esc(sh.name) + '</strong><span class="muted" style="font-size:12px">' + esc(sh.role) + '</span></div>' +
+          qs.map(function (q) {
+            return '<div class="sim-q"><button class="btn btn-sm btn-secondary sim-ask" data-ask="' + q.id + '" style="text-align:left">' + I.search + ' ' + esc(q.q) + '</button>' +
+              '<div class="feedback ok sim-reveal" data-reveal="' + q.id + '" hidden></div></div>';
+          }).join('') + '</div>';
+      });
+      html += '<p class="hint mt-4" id="askCount"></p>' + navBtn('I have enough — continue', true) + '</div>';
+      st.innerHTML = html;
+      function upd() { var n = Object.keys(R.asked).length; c.querySelector('#askCount').textContent = n + ' question' + (n === 1 ? '' : 's') + ' asked.'; }
+      st.querySelectorAll('.sim-ask').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var q = sim.questions.filter(function (x) { return x.id === b.dataset.ask; })[0];
+          R.asked[q.id] = true;
+          var rev = st.querySelector('[data-reveal="' + q.id + '"]'); rev.hidden = false;
+          rev.innerHTML = '<strong>' + esc(stakeholder(q.toId).name) + ':</strong> ' + esc(q.reveal);
+          b.classList.add('asked'); b.setAttribute('disabled', 'true');
+          upd();
+        });
+      });
+      upd();
+      st.querySelector('#simGo').addEventListener('click', advance);
+    }
+
+    function stageIdentify(st) {
+      var html = '<div class="card pad-lg"><div class="card-title">' + icTitle(I.search, 'Identify — which of these are genuine risks?') + '</div>' +
+        '<p class="muted">A risk is an <em>uncertain future event</em> that would affect scope, schedule or cost. An assumption, a known cost, or something that has already happened is not a risk. Mark each item — nothing is revealed until your evaluation.</p>';
+      sim.candidates.forEach(function (cd) {
+        html += '<div class="opt" style="cursor:default;justify-content:space-between;gap:12px"><span>' + esc(cd.text) + '</span>' +
+          '<span class="flex" style="gap:6px;flex:none"><button class="btn btn-sm btn-secondary" data-mark="' + cd.id + '" data-val="1">Risk</button>' +
+          '<button class="btn btn-sm btn-secondary" data-mark="' + cd.id + '" data-val="0">Not a risk</button></span></div>';
+      });
+      html += '<p class="hint mt-4" id="idCount"></p>' + navBtn('Continue', false) + '</div>';
+      st.innerHTML = html;
+      function upd() { var n = Object.keys(R.identify).length, t = sim.candidates.length; c.querySelector('#idCount').textContent = n + ' of ' + t + ' marked.'; c.querySelector('#simGo').setAttribute('aria-disabled', String(n < t)); }
+      st.querySelectorAll('[data-mark]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          R.identify[b.dataset.mark] = b.dataset.val === '1';
+          var grp = b.parentNode; grp.querySelectorAll('[data-mark]').forEach(function (x) { x.classList.remove('btn-primary'); x.classList.add('btn-secondary'); });
+          b.classList.remove('btn-secondary'); b.classList.add('btn-primary');
+          upd();
+        });
+      });
+      upd();
+      st.querySelector('#simGo').addEventListener('click', function () { if (this.getAttribute('aria-disabled') === 'true') { U.toast('Mark every item first.'); return; } advance(); });
+    }
+
+    function stageAssess(st) {
+      var html = '<div class="card pad-lg"><div class="card-title">' + icTitle(I.grid, 'Assess — score each key risk on the 5×5 matrix') + '</div>' +
+        '<p class="muted">For each risk, click the grid to set likelihood (row) × impact (column). The score is likelihood × impact.</p>';
+      sim.risks.forEach(function (r) {
+        html += '<div style="margin-top:16px"><div class="scenario" style="margin-bottom:10px"><span class="scn-label">Risk</span><p style="margin:6px 0 0">' + esc(r.statement) + '</p></div>' +
+          '<div class="flex flex-wrap" style="gap:20px;align-items:flex-start"><div data-mx="' + r.id + '"></div><div style="flex:1;min-width:200px" data-mxscore="' + r.id + '"><p class="muted">No cell selected.</p></div></div></div>';
+      });
+      html += navBtn('Continue', false) + '</div>';
+      st.innerHTML = html;
+      function check() { c.querySelector('#simGo').setAttribute('aria-disabled', String(!sim.risks.every(function (r) { return R.assess[r.id]; }))); }
+      sim.risks.forEach(function (r) {
+        var wrap = st.querySelector('[data-mx="' + r.id + '"]');
+        function draw() {
+          var cur = R.assess[r.id];
+          wrap.innerHTML = '';
+          wrap.appendChild(U.matrix({ active: cur ? { l: cur.l, i: cur.i } : null, onClick: function (l, i) { R.assess[r.id] = { l: l, i: i }; draw(); check(); } }));
+          if (cur) {
+            var score = cur.l * cur.i, band = U.bandFor(score);
+            st.querySelector('[data-mxscore="' + r.id + '"]').innerHTML = '<div class="card" style="border-left:4px solid ' + band.color + '"><strong style="font-family:var(--font-head)">Your score: ' + score + ' — ' + band.name + '</strong><p class="muted" style="margin:6px 0 0;font-size:12.5px">You can change it. The correct score and the reasoning are in your evaluation.</p></div>';
+          }
+        }
+        draw();
+      });
+      check();
+      st.querySelector('#simGo').addEventListener('click', function () { if (this.getAttribute('aria-disabled') === 'true') { U.toast('Score every risk first.'); return; } advance(); });
+    }
+
+    function stagePrioritise(st) {
+      var n = sim.risks.length;
+      var html = '<div class="card pad-lg"><div class="card-title">' + icTitle(I.chart, 'Prioritise — rank the risks') + '</div>' +
+        '<p class="muted">Give each risk a priority rank, where 1 is the most urgent to act on. Base it on your scores and what sits on the critical path.</p>';
+      sim.risks.forEach(function (r) {
+        var opts = ''; for (var k = 1; k <= n; k++) { opts += '<option value="' + k + '">' + k + '</option>'; }
+        html += '<div class="opt" style="cursor:default;justify-content:space-between;gap:12px"><span>' + esc(r.statement) + '</span>' +
+          '<select class="sim-select" data-prio="' + r.id + '" style="flex:none"><option value="">Rank…</option>' + opts + '</select></div>';
+      });
+      html += navBtn('Continue', false) + '</div>';
+      st.innerHTML = html;
+      function upd() { c.querySelector('#simGo').setAttribute('aria-disabled', String(!sim.risks.every(function (r) { return R.priority[r.id]; }))); }
+      st.querySelectorAll('[data-prio]').forEach(function (sel) { sel.addEventListener('change', function () { R.priority[sel.dataset.prio] = +sel.value || null; upd(); }); });
+      upd();
+      st.querySelector('#simGo').addEventListener('click', function () { if (this.getAttribute('aria-disabled') === 'true') { U.toast('Rank every risk first.'); return; } advance(); });
+    }
+
+    function stageOwn(st) {
+      var html = '<div class="card pad-lg"><div class="card-title">' + icTitle(I.users, 'Ownership — assign each risk an owner') + '</div>' +
+        '<p class="muted">A risk with no owner is a risk no one is managing. Assign the person best placed to act on each one.</p>';
+      sim.risks.forEach(function (r) {
+        var opts = sim.stakeholders.map(function (sh) { return '<option value="' + sh.id + '">' + esc(sh.name) + '</option>'; }).join('');
+        html += '<div class="opt" style="cursor:default;justify-content:space-between;gap:12px"><span>' + esc(r.statement) + '</span>' +
+          '<select class="sim-select" data-own="' + r.id + '" style="flex:none"><option value="">Owner…</option>' + opts + '</select></div>';
+      });
+      html += navBtn('Continue', false) + '</div>';
+      st.innerHTML = html;
+      function upd() { c.querySelector('#simGo').setAttribute('aria-disabled', String(!sim.risks.every(function (r) { return R.owner[r.id]; }))); }
+      st.querySelectorAll('[data-own]').forEach(function (sel) { sel.addEventListener('change', function () { R.owner[sel.dataset.own] = sel.value || null; upd(); }); });
+      upd();
+      st.querySelector('#simGo').addEventListener('click', function () { if (this.getAttribute('aria-disabled') === 'true') { U.toast('Assign every owner first.'); return; } advance(); });
+    }
+
+    function stageRespond(st) {
+      var r = topRisk;
+      R.respond = { strategy: null, actionIndex: null };
+      var html = '<div class="card pad-lg"><div class="card-title">' + icTitle(I.shield, 'Respond — plan the response to your top risk') + '</div>' +
+        '<div class="scenario" style="margin:4px 0 14px"><span class="scn-label">Top risk</span><p style="margin:6px 0 0">' + esc(r.statement) + '</p></div>' +
+        '<p class="field-label">1 · Choose a response strategy</p><div class="flex flex-wrap" style="gap:8px;margin-bottom:6px">' +
+        RESPONSE_TYPES.map(function (t) { return '<button class="btn btn-sm btn-secondary sim-strat" data-strat="' + t.k + '">' + t.label + '</button>'; }).join('') + '</div>' +
+        '<p class="hint" id="stratHint" style="margin:0 0 16px">Avoid · Reduce · Transfer · Accept — pick the one that fits.</p>' +
+        '<p class="field-label">2 · Choose the best action</p>' +
+        r.actions.map(function (a, ai) { return '<button class="opt sim-action" data-action="' + ai + '" style="width:100%;text-align:left">' + esc(a.text) + '</button>'; }).join('') +
+        navBtn('Continue', false) + '</div>';
+      st.innerHTML = html;
+      function upd() { c.querySelector('#simGo').setAttribute('aria-disabled', String(!(R.respond.strategy && R.respond.actionIndex != null))); }
+      st.querySelectorAll('.sim-strat').forEach(function (b) {
+        b.addEventListener('click', function () {
+          R.respond.strategy = b.dataset.strat;
+          st.querySelectorAll('.sim-strat').forEach(function (x) { x.classList.remove('btn-primary'); x.classList.add('btn-secondary'); });
+          b.classList.remove('btn-secondary'); b.classList.add('btn-primary');
+          var t = RESPONSE_TYPES.filter(function (x) { return x.k === b.dataset.strat; })[0];
+          c.querySelector('#stratHint').textContent = t.label + ' — ' + t.hint;
+          upd();
+        });
+      });
+      st.querySelectorAll('.sim-action').forEach(function (b) {
+        b.addEventListener('click', function () {
+          R.respond.actionIndex = +b.dataset.action;
+          st.querySelectorAll('.sim-action').forEach(function (x) { x.classList.remove('sel'); });
+          b.classList.add('sel'); upd();
+        });
+      });
+      upd();
+      st.querySelector('#simGo').addEventListener('click', function () { if (this.getAttribute('aria-disabled') === 'true') { U.toast('Pick a strategy and an action.'); return; } advance(); });
+    }
+
+    function stageDocument(st) {
+      var html = '<div class="card pad-lg"><div class="card-title">' + icTitle(I.file, 'Document — write the register entry') + '</div>' +
+        '<p class="muted">Pick the register entry that best records your top risk. A good entry names the cause, the uncertain event, the effect, an owner and a response.</p>';
+      sim.docOptions.forEach(function (o, oi) { html += '<button class="opt sim-doc" data-doc="' + oi + '" style="width:100%;text-align:left">' + esc(o.text) + '</button>'; });
+      html += navBtn('Finish & see evaluation', false) + '</div>';
+      st.innerHTML = html;
+      function upd() { c.querySelector('#simGo').setAttribute('aria-disabled', String(R.doc == null)); }
+      st.querySelectorAll('.sim-doc').forEach(function (b) { b.addEventListener('click', function () { R.doc = +b.dataset.doc; st.querySelectorAll('.sim-doc').forEach(function (x) { x.classList.remove('sel'); }); b.classList.add('sel'); upd(); }); });
+      upd();
+      st.querySelector('#simGo').addEventListener('click', function () { if (this.getAttribute('aria-disabled') === 'true') { U.toast('Choose an entry.'); return; } advance(); });
+    }
+
+    function evaluate() {
+      var cat = {};
+      var idCorrect = 0; sim.candidates.forEach(function (cd) { if (R.identify[cd.id] === cd.isRisk) idCorrect++; });
+      cat.identification = { score: round1(idCorrect / sim.candidates.length * 10), note: idCorrect + ' of ' + sim.candidates.length + ' items classified correctly.' };
+
+      var aSum = 0; sim.risks.forEach(function (r) {
+        var a = R.assess[r.id], modelBand = U.bandFor(r.L * r.I).name, yb = a ? U.bandFor(a.l * a.i).name : null;
+        aSum += yb ? (yb === modelBand ? 1 : (Math.abs(bandIndex(yb) - bandIndex(modelBand)) === 1 ? 0.5 : 0)) : 0;
+      });
+      cat.assessment = { score: round1(aSum / sim.risks.length * 10), note: 'Scored against the correct 5×5 band for each risk.' };
+
+      var pSum = 0; sim.risks.forEach(function (r) { var ch = R.priority[r.id], pts = 0; if (ch === r.priority) pts = 1; else if (ch && Math.abs(ch - r.priority) === 1) pts = 0.5; pSum += pts; });
+      cat.prioritisation = { score: round1(pSum / sim.risks.length * 10), note: 'Ranked by urgency against the model order.' };
+
+      var oCorrect = 0; sim.risks.forEach(function (r) { if (R.owner[r.id] === r.owner) oCorrect++; });
+      cat.ownership = { score: round1(oCorrect / sim.risks.length * 10), note: oCorrect + ' of ' + sim.risks.length + ' risks given the right owner.' };
+
+      var stratOK = R.respond.strategy === topRisk.response, actOK = topRisk.actions[R.respond.actionIndex] && topRisk.actions[R.respond.actionIndex].correct;
+      cat.response = { score: round1((stratOK ? 6 : 0) + (actOK ? 4 : 0)), note: (stratOK ? 'Right strategy. ' : 'Strategy off. ') + (actOK ? 'Strongest action chosen.' : 'A stronger action was available.') };
+
+      var docOK = sim.docOptions[R.doc] && sim.docOptions[R.doc].correct;
+      cat.documentation = { score: docOK ? 10 : 3, note: docOK ? 'A complete, trackable register entry.' : 'The entry chosen was too thin to manage.' };
+
+      var keyQ = sim.questions.filter(function (q) { return q.key; }), keyAsked = keyQ.filter(function (q) { return R.asked[q.id]; }).length;
+      var topFirst = R.priority[topRisk.id] === 1;
+      cat.communication = { score: round1((keyQ.length ? keyAsked / keyQ.length : 1) * 7 + (topFirst ? 3 : 0)), note: keyAsked + ' of ' + keyQ.length + ' key questions asked' + (topFirst ? '; top risk correctly prioritised.' : '; top risk not placed first.') };
+
+      var order = ['identification', 'assessment', 'prioritisation', 'ownership', 'response', 'documentation', 'communication'];
+      var labels = { identification: 'Risk Identification', assessment: 'Risk Assessment', prioritisation: 'Risk Prioritisation', ownership: 'Risk Ownership', response: 'Risk Response & Mitigation', documentation: 'Documentation', communication: 'Decision-Making & Communication' };
+      var sum = 0; order.forEach(function (k) { sum += cat[k].score; });
+      var overall = Math.round(sum / (order.length * 10) * 100);
+
+      var correct = [], wrong = [], missed = [];
+      sim.candidates.forEach(function (cd) {
+        if (R.identify[cd.id] === cd.isRisk) correct.push('<strong>Identification:</strong> You correctly marked “' + esc(cd.text) + '” as ' + (cd.isRisk ? 'a risk' : 'not a risk') + '. ' + esc(cd.note));
+        else {
+          wrong.push('<strong>Identification:</strong> You marked “' + esc(cd.text) + '” as ' + (R.identify[cd.id] ? 'a risk' : 'not a risk') + ', but it is ' + (cd.isRisk ? 'a genuine risk' : 'not a risk') + '. ' + esc(cd.note) + (cd.isRisk ? ' In a real project, missing it means it goes unmanaged until it hits scope, schedule or cost.' : ' Treating it as a risk drains attention that the real risks need.'));
+          if (cd.isRisk) missed.push('A real risk you did not flag: “' + esc(cd.text) + '”.');
+        }
+      });
+      sim.risks.forEach(function (r) {
+        var a = R.assess[r.id], modelBand = U.bandFor(r.L * r.I).name, yb = a ? U.bandFor(a.l * a.i).name : '—';
+        if (yb === modelBand) correct.push('<strong>Assessment:</strong> You scored “' + esc(short(r.statement)) + '” as ' + modelBand + '. ' + esc(r.scoreWhy));
+        else wrong.push('<strong>Assessment:</strong> You scored “' + esc(short(r.statement)) + '” as ' + yb + '; the correct band is ' + modelBand + '. ' + esc(r.scoreWhy) + ' ' + (bandIndex(yb) < bandIndex(modelBand) ? 'Under-scoring leaves a serious risk under-resourced.' : 'Over-scoring pulls effort from bigger risks.'));
+      });
+      sim.risks.forEach(function (r) { if (R.priority[r.id] !== r.priority) wrong.push('<strong>Prioritisation:</strong> You ranked “' + esc(short(r.statement)) + '” #' + R.priority[r.id] + '; by score and critical-path urgency it should be #' + r.priority + '.'); });
+      if (topFirst) correct.push('<strong>Prioritisation:</strong> You put the most urgent risk first — that is where effort and the sponsor’s attention belong.');
+      sim.risks.forEach(function (r) {
+        var own = stakeholder(r.owner);
+        if (R.owner[r.id] === r.owner) correct.push('<strong>Ownership:</strong> You gave “' + esc(short(r.statement)) + '” to the ' + esc(own.name) + '. ' + esc(r.ownerWhy));
+        else { var chose = stakeholder(R.owner[r.id]); wrong.push('<strong>Ownership:</strong> You assigned “' + esc(short(r.statement)) + '” to the ' + esc(chose ? chose.name : '—') + '; it belongs with the ' + esc(own.name) + '. ' + esc(r.ownerWhy) + ' The wrong owner means no one with the right levers is accountable.'); missed.push('Clear ownership of “' + esc(short(r.statement)) + '” by the ' + esc(own.name) + '.'); }
+      });
+      (function () {
+        var r = topRisk, sOK = R.respond.strategy === r.response, aOK = r.actions[R.respond.actionIndex] && r.actions[R.respond.actionIndex].correct;
+        if (sOK) correct.push('<strong>Response:</strong> You chose to ' + respLabel(r.response) + ' the top risk. ' + esc(r.responseWhy));
+        else wrong.push('<strong>Response:</strong> You chose to ' + respLabel(R.respond.strategy) + '; the better strategy is to ' + respLabel(r.response) + '. ' + esc(r.responseWhy));
+        if (aOK) correct.push('<strong>Mitigation:</strong> You picked the strongest action — ' + esc(r.action) + '.');
+        else { wrong.push('<strong>Mitigation:</strong> A stronger action was available — ' + esc(r.action) + '.'); missed.push('The most effective mitigation: ' + esc(r.action) + '.'); }
+      })();
+      (function () {
+        var ok = sim.docOptions[R.doc] && sim.docOptions[R.doc].correct;
+        if (ok) correct.push('<strong>Documentation:</strong> You recorded a complete register entry. ' + esc(sim.docWhy));
+        else { wrong.push('<strong>Documentation:</strong> The entry you chose was too thin to act on. ' + esc(sim.docWhy)); missed.push('A register entry naming cause, event, effect, owner and response.'); }
+      })();
+      sim.questions.filter(function (q) { return q.key && !R.asked[q.id]; }).forEach(function (q) { missed.push('You never asked the ' + esc(stakeholder(q.toId).name) + ': “' + esc(q.q) + '” — you would have learned: ' + esc(q.reveal)); });
+
+      var evaluation = { overall: overall, categories: order.map(function (k) { return { label: labels[k], score: cat[k].score, note: cat[k].note }; }), correct: correct, wrong: wrong, missed: missed };
+      S.saveSimResult(sim.id, { score: overall, evaluation: evaluation, decisions: R });
+      renderEvaluation(evaluation);
+    }
+
+    function renderEvaluation(ev) {
+      function listBlock(title, icon, items, empty) {
+        return '<div class="card pad-lg mt-6"><div class="card-title">' + icTitle(icon, title) + '</div>' +
+          (items.length ? '<ul class="eval-list">' + items.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '<p class="muted">' + empty + '</p>') + '</div>';
+      }
+      var col = ev.overall >= 80 ? 'var(--color-success)' : (ev.overall >= 60 ? 'var(--color-accent-700)' : '#D97706');
+      var html = '<button class="btn btn-ghost btn-sm" id="simBack" style="margin-bottom:12px">' + I.arrowLeft + ' Simulation Centre</button>' +
+        pageHead('Evaluation · ' + sim.title, 'An honest, decision-by-decision review. The scores reflect what you actually did — not encouragement.');
+      html += '<div class="card pad-lg reveal in" style="text-align:center">' +
+        '<div style="font-family:var(--font-head);font-size:48px;font-weight:700;line-height:1;color:' + col + '">' + ev.overall + '<span style="font-size:22px;color:var(--color-muted-fg)">/100</span></div>' +
+        '<p class="muted" style="margin:6px 0 0">Overall performance on ' + esc(sim.title) + '</p></div>';
+      html += '<div class="card pad-lg mt-6"><div class="card-title">' + icTitle(I.chart, '5 · Performance score') + '</div><div class="eval-scores">' +
+        ev.categories.map(function (ct) {
+          var c2 = ct.score >= 8 ? 'var(--color-success)' : (ct.score >= 5 ? 'var(--color-accent)' : '#D97706');
+          return '<div class="eval-score-row"><div class="flex-between"><span>' + esc(ct.label) + '</span><strong>' + ct.score + '/10</strong></div>' +
+            '<div class="eval-bar"><span style="width:' + (ct.score * 10) + '%;background:' + c2 + '"></span></div>' +
+            '<p class="muted" style="font-size:12px;margin:4px 0 0">' + esc(ct.note) + '</p></div>';
+        }).join('') + '</div></div>';
+      html += listBlock('1 · What you did correctly', I.check, ev.correct, 'No decisions were fully correct this time — review the sections below and run it again.');
+      html += listBlock('2 · What you did incorrectly', I.shield, ev.wrong, 'Nothing was clearly wrong — strong work.');
+      html += listBlock('3 · What you missed', I.search, ev.missed, 'You did not miss anything material. Excellent coverage.');
+      html += '<div class="card pad-lg mt-6"><div class="card-title">' + icTitle(I.award, '4 · How a professional would handle it') + '</div><ol class="eval-steps">' +
+        sim.professional.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ol></div>';
+      var weak = ev.categories.filter(function (ct) { return ct.score < 7; }).map(function (ct) { return ct.label; });
+      html += '<div class="card pad-lg mt-6" style="background:var(--color-info-bg);border:1px solid #BAE6FD"><div class="card-title">' + icTitle(I.bulb, '6 · Learning recommendations') + '</div>' +
+        '<p>' + (weak.length ? 'Focus next on: <strong>' + weak.map(esc).join(', ') + '</strong>.' : 'A strong, well-rounded performance — keep it up.') + '</p>';
+      if (sim.recommend.lessons && sim.recommend.lessons.length) html += '<p class="field-label" style="margin-top:10px">Revisit these lessons</p><div class="chip-row">' + sim.recommend.lessons.map(function (l) { return '<button class="suggest-chip" data-lesson="' + l.id + '">' + esc(l.title) + '</button>'; }).join('') + '</div>';
+      if (sim.recommend.tips && sim.recommend.tips.length) html += '<ul class="eval-list" style="margin-top:12px">' + sim.recommend.tips.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
+      html += '</div>';
+      html += '<div class="lesson-nav" style="margin-top:20px"><button class="btn btn-secondary" id="simReplay">Run again</button>';
+      var nextSim = (D.simulations || []).filter(function (s) { return s.id === sim.recommend.next; })[0];
+      if (nextSim) html += '<button class="btn btn-primary" id="simNext">Next: ' + esc(nextSim.title) + ' ' + I.arrowRight + '</button>';
+      else html += '<button class="btn btn-primary" id="simToGrid">Back to Simulation Centre</button>';
+      html += '</div>';
+      c.innerHTML = html;
+      c.querySelector('#simBack').addEventListener('click', function () { go('#/simulation'); });
+      c.querySelectorAll('[data-lesson]').forEach(function (b) { b.addEventListener('click', function () { go('#/lesson/1/' + b.dataset.lesson); }); });
+      var rep = c.querySelector('#simReplay'); if (rep) rep.addEventListener('click', function () { si = 0; R = { asked: {}, identify: {}, assess: {}, priority: {}, owner: {}, respond: { strategy: null, actionIndex: null }, doc: null }; frame(); });
+      var nx = c.querySelector('#simNext'); if (nx) nx.addEventListener('click', function () { go('#/simulation/' + sim.recommend.next); });
+      var tg = c.querySelector('#simToGrid'); if (tg) tg.addEventListener('click', function () { go('#/simulation'); });
+      U.toast('Simulation complete — ' + ev.overall + '/100', ev.overall >= 70 ? 'success' : '');
+      window.scrollTo(0, 0);
+    }
+
+    frame();
   };
 
   RM.views = V;

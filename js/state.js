@@ -13,7 +13,8 @@ window.RM = window.RM || {};
       lessons: {},      // id -> { done:true, score:0-100, checked:true }
       exercises: {},    // id -> { done:true }
       documents: {},    // id -> { submitted:true }
-      sim: { done: false, decisions: [] },
+      sim: { done: false, decisions: [] },   // legacy Meridian organisation simulation
+      sims: {},         // id -> { done:true, score, bestScore, evaluation, decisions, completedAt }
       assistantSeen: false
     };
   };
@@ -141,7 +142,29 @@ window.RM = window.RM || {};
     markExerciseDone: function (id) { this.data.exercises[id] = { done: true }; this.save(); },
     isDocDone: function (id) { return !!this.data.documents[id]; },
     markDocDone: function (id) { this.data.documents[id] = { submitted: true }; this.save(); },
-    recordSim: function (decisions) { this.data.sim = { done: true, decisions: decisions || [] }; this.save(); }
+    recordSim: function (decisions) { this.data.sim = { done: true, decisions: decisions || [] }; this.save(); },
+
+    /* ---- Simulation Centre (10 scenarios) — progress + evaluation saved per simulation ---- */
+    isSimDone: function (id) { return !!(this.data.sims[id] && this.data.sims[id].done); },
+    simRecord: function (id) { return this.data.sims[id] || null; },
+    simScore: function (id) { var r = this.data.sims[id]; return r ? (r.bestScore || r.score || 0) : 0; },
+    simEvaluation: function (id) { var r = this.data.sims[id]; return r ? r.evaluation : null; },
+    saveSimResult: function (id, result) {
+      var rec = this.data.sims[id] || {};
+      rec.done = true;
+      rec.score = result.score;
+      rec.bestScore = Math.max(rec.bestScore || 0, result.score || 0);
+      rec.evaluation = result.evaluation || null;   // full 6-part evaluation object
+      rec.decisions = result.decisions || null;
+      rec.completedAt = Date.now();
+      this.data.sims[id] = rec;
+      this.save();
+    },
+    simCounts: function () {
+      var list = (RM.data.simulations || []), done = 0, self = this;
+      list.forEach(function (s) { if (self.isSimDone(s.id)) done++; });
+      return { total: list.length, done: done };
+    }
   };
 
   RM.state = S;

@@ -45,7 +45,11 @@ window.RM = window.RM || {};
           case 'fundamentals': V.fundamentals(view); break;
           case 'exercises': V.exercises(view); break;
           case 'exercise': V.exercise(view, parts[1]); break;
-          case 'simulation': V.simulation(view); break;
+          case 'simulation':
+            if (parts[1] === 'meridian') V.simMeridian(view);
+            else if (parts[1]) V.simRun(view, parts[1]);
+            else V.simulation(view);
+            break;
           case 'documentation': V.documentation(view); break;
           case 'document': V.document(view, parts[1]); break;
           case 'lesson': V.lesson(view, parts[1], parts[2]); break;
