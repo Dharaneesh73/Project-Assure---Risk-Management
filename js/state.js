@@ -45,10 +45,21 @@ window.RM = window.RM || {};
     /* ---- lessons ---- */
     isLessonDone: function (id) { return !!(this.data.lessons[id] && this.data.lessons[id].done); },
     lessonScore: function (id) { return this.data.lessons[id] ? (this.data.lessons[id].score || 0) : 0; },
-    markLessonDone: function (id, score) {
+    lessonAnswers: function (id) {
+      var rec = this.data.lessons[id];
+      return rec && Array.isArray(rec.answers) ? rec.answers : null;
+    },
+    markLessonDone: function (id, score, answers) {
       var rec = this.data.lessons[id] || {};
       rec.done = true;
       if (typeof score === 'number') rec.score = Math.max(rec.score || 0, Math.round(score));
+      if (Array.isArray(answers)) rec.answers = answers.slice();
+      this.data.lessons[id] = rec;
+      this.save();
+    },
+    saveLessonAnswers: function (id, answers) {
+      var rec = this.data.lessons[id] || {};
+      if (Array.isArray(answers)) rec.answers = answers.slice();
       this.data.lessons[id] = rec;
       this.save();
     },

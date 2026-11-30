@@ -308,14 +308,15 @@ window.RM = window.RM || {};
       U.toast(answered ? 'Model answers revealed — compare your thinking.' : 'Have a go first, then compare.', answered ? 'success' : '');
     });
 
-    // Quiz grading
-    c.querySelector('#quizCheck').addEventListener('click', function () {
-      var correct = 0, total = ls.quiz.length, allAnswered = true;
+    // Quiz grading (reusable so a completed lesson can be replayed from saved answers)
+    function gradeQuiz(silent) {
+      var correct = 0, total = ls.quiz.length, allAnswered = true, answers = [];
       ls.quiz.forEach(function (q, qi) {
         var qEl = c.querySelector('.kc-q[data-q="' + qi + '"]');
         var sel = qEl.querySelector('input[name="q' + qi + '"]:checked');
         var exp = qEl.querySelector('[data-explain]');
         qEl.querySelectorAll('.opt').forEach(function (o) { o.classList.remove('correct', 'wrong'); });
+        answers.push(sel ? +sel.value : null);
         if (!sel) { allAnswered = false; }
         else {
           var val = +sel.value;
@@ -328,20 +329,48 @@ window.RM = window.RM || {};
         exp.className = 'feedback ' + (sel && +sel.value === q.answer ? 'ok' : 'no');
         exp.innerHTML = (sel ? (+sel.value === q.answer ? '<strong>Correct.</strong> ' : '<strong>Not quite.</strong> ') : '<strong>Pick an answer.</strong> ') + U.esc(q.explain);
       });
-      if (!allAnswered) { c.querySelector('#quizResult').textContent = 'Answer every question to score.'; return; }
-      var score = Math.round(correct / total * 100);
       var resEl = c.querySelector('#quizResult');
+      if (!allAnswered) {
+        if (!silent) resEl.textContent = 'Answer every question to score.';
+        return;
+      }
+      var score = Math.round(correct / total * 100);
       resEl.textContent = 'You scored ' + score + '% (' + correct + '/' + total + ').';
       if (score >= S.PASS) {
         var firstTime = !S.isLessonDone(ls.id);
-        S.markLessonDone(ls.id, score);
-        resEl.textContent += ' Lesson complete!';
+        S.markLessonDone(ls.id, score, answers);
+        resEl.textContent += silent ? ' Lesson complete — your answers below.' : ' Lesson complete!';
         c.querySelector('#lsNext').setAttribute('aria-disabled', 'false');
-        U.toast(firstTime ? 'Lesson complete — ' + score + '%' : 'Updated — ' + score + '%', 'success');
+        if (!silent) U.toast(firstTime ? 'Lesson complete — ' + score + '%' : 'Updated — ' + score + '%', 'success');
       } else {
+        S.saveLessonAnswers(ls.id, answers);
         resEl.textContent += ' Review the explanations and try again to reach ' + S.PASS + '%.';
       }
-    });
+    }
+    c.querySelector('#quizCheck').addEventListener('click', function () { gradeQuiz(false); });
+
+    // Restore the learner's saved answers when they come back to a lesson
+    var saved = S.lessonAnswers(ls.id);
+    if (saved && saved.length) {
+      saved.forEach(function (val, qi) {
+        if (val == null) return;
+        var input = c.querySelector('input[name="q' + qi + '"][value="' + val + '"]');
+        if (input) input.checked = true;
+      });
+      gradeQuiz(true);
+      c.querySelector('#quizCheck').textContent = 'Re-check answers';
+    } else if (S.isLessonDone(ls.id)) {
+      // Completed before answers were saved: reveal the correct answers as a review.
+      ls.quiz.forEach(function (q, qi) {
+        var qEl = c.querySelector('.kc-q[data-q="' + qi + '"]');
+        qEl.querySelector('.opt[data-opt="' + q.answer + '"]').classList.add('correct');
+        var exp = qEl.querySelector('[data-explain]');
+        exp.hidden = false; exp.className = 'feedback ok';
+        exp.innerHTML = '<strong>Correct answer.</strong> ' + U.esc(q.explain);
+      });
+      c.querySelector('#quizResult').textContent = 'You passed this lesson (' + S.lessonScore(ls.id) + '%). Correct answers shown — pick again to re-score.';
+      c.querySelector('#quizCheck').textContent = 'Re-check answers';
+    }
 
     // Prev / next
     var idx = -1; lvl.lessons.forEach(function (x, i) { if (x.id === ls.id) idx = i; });
