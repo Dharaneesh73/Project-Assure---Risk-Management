@@ -269,7 +269,7 @@ window.RM = window.RM || {};
 
     // Quiz
     var quizHtml = '<div class="card pad-lg mt-6" id="quizCard"><div class="card-title">' + icTitle(I.clipboard, 'Short assessment') + '</div>' +
-      '<p class="muted" style="font-size:13px">Pass mark ' + S.PASS + '%. You can retry.</p>' +
+      '<p class="muted" style="font-size:13px">Check your answers to complete the lesson. You can retry any time.</p>' +
       ls.quiz.map(function (q, qi) {
         return '<div class="kc-q" data-q="' + qi + '"><p class="q-text">' + (qi + 1) + '. ' + U.esc(q.q) + '</p>' +
           q.options.map(function (opt, oi) {
@@ -336,16 +336,11 @@ window.RM = window.RM || {};
       }
       var score = Math.round(correct / total * 100);
       resEl.textContent = 'You scored ' + score + '% (' + correct + '/' + total + ').';
-      if (score >= S.PASS) {
-        var firstTime = !S.isLessonDone(ls.id);
-        S.markLessonDone(ls.id, score, answers);
-        resEl.textContent += silent ? ' Lesson complete — your answers below.' : ' Lesson complete!';
-        c.querySelector('#lsNext').setAttribute('aria-disabled', 'false');
-        if (!silent) U.toast(firstTime ? 'Lesson complete — ' + score + '%' : 'Updated — ' + score + '%', 'success');
-      } else {
-        S.saveLessonAnswers(ls.id, answers);
-        resEl.textContent += ' Review the explanations and try again to reach ' + S.PASS + '%.';
-      }
+      var firstTime = !S.isLessonDone(ls.id);
+      S.markLessonDone(ls.id, score, answers);
+      resEl.textContent += silent ? ' Lesson complete — your answers below.' : ' Lesson complete! Review the explanations, then move on.';
+      c.querySelector('#lsNext').setAttribute('aria-disabled', 'false');
+      if (!silent) U.toast(firstTime ? 'Lesson complete — ' + score + '%' : 'Updated — ' + score + '%', 'success');
     }
     c.querySelector('#quizCheck').addEventListener('click', function () { gradeQuiz(false); });
 
@@ -368,7 +363,7 @@ window.RM = window.RM || {};
         exp.hidden = false; exp.className = 'feedback ok';
         exp.innerHTML = '<strong>Correct answer.</strong> ' + U.esc(q.explain);
       });
-      c.querySelector('#quizResult').textContent = 'You passed this lesson (' + S.lessonScore(ls.id) + '%). Correct answers shown — pick again to re-score.';
+      c.querySelector('#quizResult').textContent = 'Lesson complete (last score ' + S.lessonScore(ls.id) + '%). Correct answers shown — pick again to re-score.';
       c.querySelector('#quizCheck').textContent = 'Re-check answers';
     }
 
@@ -378,7 +373,7 @@ window.RM = window.RM || {};
     if (idx <= 0) { prev.setAttribute('aria-disabled', 'true'); prev.disabled = true; }
     prev.addEventListener('click', function () { if (idx > 0) go('#/lesson/' + levelId + '/' + lvl.lessons[idx - 1].id); });
     next.addEventListener('click', function () {
-      if (next.getAttribute('aria-disabled') === 'true') { U.toast('Pass the short assessment to continue.'); return; }
+      if (next.getAttribute('aria-disabled') === 'true') { U.toast('Check the short assessment to continue.'); return; }
       if (idx < lvl.lessons.length - 1) go('#/lesson/' + levelId + '/' + lvl.lessons[idx + 1].id);
       else { U.toast('Level complete!', 'success'); go('#/path'); }
     });
