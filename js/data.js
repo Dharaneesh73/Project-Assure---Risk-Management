@@ -252,13 +252,198 @@ window.RM = window.RM || {};
         id: 2, name: 'Intermediate', tag: 'Doing the work', icon: I.search, prereq: 1,
         blurb: 'Run the core of the method: identify, assess by likelihood and impact, prioritise, respond, own and monitor.',
         lessons: [
-          { id: 'i1', title: 'Risk Identification', status: 'outline', minutes: 8, icon: I.search, summary: 'Find risks early and often; ask many people; chase the good too.', preview: 'You cannot manage what you have not named. Look early (cheaper to handle), look often (new risks appear as work unfolds), gather many viewpoints, and deliberately hunt opportunities as well as threats. Give every risk a clear owner the moment it is found. Tools include brainstorming, checklists, interviews/Delphi, SWOT and prompt lists (PESTLE, TECOP).', source: 'Guide ch. 4, step 2 & Toolbox' },
-          { id: 'i2', title: 'Risk Assessment', status: 'outline', minutes: 8, icon: I.grid, summary: 'Judge each risk by its chance and its impact.', preview: 'Two simple questions start every assessment: how likely is it, and how big if it does happen? Likelihood times impact is the simple engine behind nearly every risk tool you will meet.', source: 'Guide ch. 3 & 4' },
-          { id: 'i3', title: 'Likelihood and Impact (the 5×5 matrix)', status: 'outline', minutes: 9, icon: I.grid, summary: 'Place each risk on the 5×5 grid; its colour sets its priority.', preview: 'Score likelihood 1–5 and impact 1–5; the product (1–25) sets the band: Low 1–4 (accept & monitor), Moderate 5–9 (treat in the team), High 10–16 (report to the board), Critical 17–25 (escalate to the sponsor). The same grid works for opportunities, where the top corner is where you want to be.', source: 'Guide ch. 4, step 3' },
-          { id: 'i4', title: 'Risk Prioritisation', status: 'outline', minutes: 7, icon: I.trend, summary: 'Red corner first — and weigh urgency, proximity and detectability too.', preview: 'Beyond chance and impact, weigh urgency, proximity (how soon it bites), detectability, manageability, connectivity and strategic impact. Two risks can score the same yet need very different attention.', source: 'Guide ch. 4 & Toolbox' },
-          { id: 'i5', title: 'Risk Response Strategies', status: 'outline', minutes: 9, icon: I.shield, summary: 'Five ways to handle a threat, five to seize an opportunity.', preview: 'Threats: Escalate, Avoid, Transfer, Mitigate, Accept. Opportunities: Escalate, Exploit, Share, Enhance, Accept. Watch for secondary risks (created by your response) and residual risk (left over).', source: 'Guide ch. 4, step 5' },
-          { id: 'i6', title: 'Risk Ownership', status: 'outline', minutes: 6, icon: I.users, summary: 'Accountability, responsibility and authority — every risk gets a named owner.', preview: 'Accountability is the buck stopping with one named person; responsibility is doing the work; authority is the power to decide within limits. No owner means no one is really watching it.', source: 'Guide ch. 3' },
-          { id: 'i7', title: 'Risk Monitoring', status: 'outline', minutes: 7, icon: I.refresh, summary: 'Watch, review and repeat as things change.', preview: 'Track known risks, spot new ones, test whether responses are working, update records and reserves, and review the whole approach. Close the loop by capturing lessons learned.', source: 'Guide ch. 4, step 7' }
+          /* ---- L2.1 ---- */
+          {
+            id: 'i1', title: 'Risk Identification', minutes: 8, icon: I.search,
+            summary: 'Find risks early and often; ask many people; chase the good too.',
+            objectives: ['Identify risks early, often and from many viewpoints', 'Use common tools: brainstorming, checklists, interviews, SWOT and prompt lists', 'Write each risk down and give it an owner the moment it is found'],
+            sections: [
+              { kind: 'concept', heading: 'You cannot manage what you have not named', body: 'Identification is the step where a risk goes from a vague feeling to a named line on a list. The rule is simple: look <strong>early</strong> (risks are cheaper to handle before they grow), look <strong>often</strong> (new risks appear as the work unfolds), and look with <strong>many people</strong> (one person always has blind spots). And hunt opportunities as hard as threats.' },
+              { kind: 'simple', body: 'No single tool finds everything, so good teams combine a few. <strong>Brainstorming</strong> opens up fresh ideas; <strong>checklists</strong> and <strong>prompt lists</strong> (PESTLE, TECOP) make sure nothing routine is missed; <strong>interviews</strong> and the <strong>Delphi</strong> method tap experts; <strong>SWOT</strong> turns strengths and weaknesses into risks and opportunities. The moment a risk is named, give it an owner.' },
+              { kind: 'everyday', body: 'Before a long road trip you ask a friend who drove the route last month, skim a checklist (tyres, fuel, documents) and think about the season (snow? floods?). Three different lenses catch what one alone would miss.' },
+              { kind: 'business', body: 'Maya runs a 30-minute identification workshop at the start of each phase. She mixes open brainstorming with a prompt list so the quiet risks — a supplier’s cash-flow, a looming regulation — surface alongside the obvious ones, and writes a named owner beside each before anyone leaves the room.' },
+              { kind: 'real', body: 'On MetroLink, identification pulls the designer, the main contractor and the client together. A PESTLE/TECOP prompt list walks the team through technical, environmental, commercial and political angles so a ground-condition risk and a permit risk both get named early, while action is still cheap.' },
+              { kind: 'callout', body: '<strong>In plain words:</strong> name risks early, often and with many voices — threats and opportunities alike — and give every one an owner on the spot.' }
+            ],
+            check: {
+              scenario: 'A team is about to start a new software product. They held one brainstorming session on day one and have not revisited risks since.',
+              prompts: [
+                { q: 'Name two things wrong with relying on a single day-one brainstorm.', model: 'Risks are looked for only once, not often — new risks that appear as the work unfolds will be missed; and one session with one group misses the viewpoints of people not in the room (support, security, a key supplier). Identification should repeat and draw on many people.' },
+                { q: 'Suggest two different tools that would widen the net.', model: 'A prompt list/checklist (PESTLE, TECOP) to cover routine sources, plus interviews or a Delphi round with experts outside the core team; SWOT would also turn strengths and weaknesses into named risks and opportunities.' },
+                { q: 'What should happen the moment a new risk is named?', model: 'It is written down and given a single named owner, so someone is responsible for watching it and seeing its response through.' }
+              ]
+            },
+            quiz: [
+              { q: 'The three golden rules of identification are to look…', options: ['Once, quickly and alone', 'Early, often and with many people', 'Only when a problem appears', 'Early, cheaply and secretly'], answer: 1, explain: 'Look early (cheaper to handle), often (new risks appear) and with many viewpoints (fewer blind spots).' },
+              { q: 'Which tool is a structured prompt list covering political, economic, social, technical, legal and environmental sources?', options: ['SWOT', 'Delphi', 'PESTLE', 'A risk register'], answer: 2, explain: 'PESTLE (and TECOP) are prompt lists that walk a team through routine sources so none is missed.' },
+              { q: 'Good identification deliberately looks for…', options: ['Threats only', 'Opportunities only', 'Both threats and opportunities', 'Issues that already happened'], answer: 2, explain: 'Half of good risk management is chasing good surprises, so opportunities are hunted as hard as threats.' }
+            ],
+            source: 'Guide ch. 4, step 2 & Toolbox'
+          },
+          /* ---- L2.2 ---- */
+          {
+            id: 'i2', title: 'Risk Assessment', minutes: 8, icon: I.grid,
+            summary: 'Judge each risk by its chance and its impact.',
+            objectives: ['Assess a risk by two questions: how likely, and how big', 'Combine likelihood and impact into a single comparable score', 'See why most risks need only a fast qualitative pass'],
+            sections: [
+              { kind: 'concept', heading: 'Two questions start every assessment', body: 'Once risks are named, assessment asks two plain questions of each one: <strong>how likely is it to happen?</strong> and <strong>how big would the effect be if it did?</strong> Likelihood × impact is the simple engine behind nearly every risk tool. It turns a flat list into a ranked one, so attention goes where it is worth most.' },
+              { kind: 'simple', body: 'Assessment comes in two depths. A fast <strong>qualitative</strong> pass rates likelihood and impact on a simple scale (say 1–5 each) — enough to sort the list. A slower <strong>quantitative</strong> pass puts real numbers (days, money) on the few risks big enough to deserve it. Most risks only ever need the fast pass.' },
+              { kind: 'everyday', body: 'Deciding what to pack: a downpour is fairly likely and would ruin the day (high × high → pack the coat), while losing your phone charger is possible but minor (low × low → don’t fret). Same two questions, different answers, different effort.' },
+              { kind: 'business', body: 'Maya scores each risk in her register 1–5 for likelihood and 1–5 for impact. A supplier delay (4 × 4 = 16) leaps above a minor typo risk (2 × 1 = 2), so the team spends its limited time on the sixteen, not the two.' },
+              { kind: 'real', body: 'On a construction programme a ground-water risk might be rated likelihood 3, impact 5 — a score of 15 that lands it in the High band and onto the board’s report, while a cosmetic snag rated 2 × 2 stays with the site team. The numbers are judgement, but they make the judgement visible and comparable.' },
+              { kind: 'callout', body: '<strong>Remember:</strong> assessment = likelihood × impact. It does not remove judgement; it makes judgement comparable, so the biggest risks rise to the top.' }
+            ],
+            check: {
+              scenario: 'A project has 40 named risks on its register and a small team. Everyone is arguing about which to tackle first.',
+              prompts: [
+                { q: 'What two questions should the team ask of each risk to settle the argument?', model: 'How likely is it to happen, and how big would the impact be if it did? Rating both (e.g. 1–5 each) gives every risk a comparable score.' },
+                { q: 'Why does scoring help a small team in particular?', model: 'It ranks 40 risks so the limited time goes to the few that score highest, instead of treating every risk as equally urgent or arguing by opinion.' },
+                { q: 'When is it worth going beyond a quick score to real numbers?', model: 'Only for the few risks big enough that the cost of being wrong justifies the extra effort — those get a quantitative pass (days, money); the rest need only the fast qualitative score.' }
+              ]
+            },
+            quiz: [
+              { q: 'Risk assessment combines which two factors?', options: ['Cost and time', 'Likelihood and impact', 'Owner and deadline', 'Cause and effect'], answer: 1, explain: 'How likely × how big — the simple engine behind nearly every risk tool.' },
+              { q: 'A risk scored likelihood 4 and impact 4, next to one scored 2 and 1, should be…', options: ['Treated the same', 'Given lower priority', 'Given higher priority', 'Deleted'], answer: 2, explain: '16 is far above 2, so it rises to the top of the ranked list and gets attention first.' },
+              { q: 'Most risks need only…', options: ['A full quantitative analysis', 'A fast qualitative score', 'To be ignored', 'Board approval'], answer: 1, explain: 'The quick likelihood×impact pass sorts the list; only the few biggest risks justify the slower number-crunching.' }
+            ],
+            source: 'Guide ch. 3 & 4'
+          },
+          /* ---- L2.3 ---- */
+          {
+            id: 'i3', title: 'Likelihood and Impact (the 5×5 matrix)', minutes: 9, icon: I.grid,
+            summary: 'Place each risk on the 5×5 grid; its colour sets its priority.',
+            objectives: ['Score likelihood 1–5 and impact 1–5', 'Read the four priority bands (Low, Moderate, High, Critical)', 'Use the same grid for opportunities as well as threats'],
+            sections: [
+              { kind: 'concept', heading: 'The grid that sets priority', body: 'The <strong>probability-and-impact matrix</strong> is a 5×5 grid. Score likelihood 1–5 across and impact 1–5 up; the product (1–25) places the risk in a coloured band. PA uses four: <strong>Low 1–4</strong> (accept &amp; monitor), <strong>Moderate 5–9</strong> (treat in the team), <strong>High 10–16</strong> (report to the board) and <strong>Critical 17–25</strong> (escalate to the sponsor).' },
+              { kind: 'simple', body: 'The colour is not decoration — it tells you <em>who acts and how hard</em>. A Low risk is logged and watched. A Moderate one is handled inside the team. A High one is reported upward. A Critical one is escalated at once. The band turns a number into an action and an audience.' },
+              { kind: 'everyday', body: 'A grid for your week: a likely, painful dentist cancellation (red) gets sorted today; an unlikely, trivial parking clash (green) you just keep an eye on. You already triage this way — the matrix just writes it down.' },
+              { kind: 'business', body: 'The Lighthouse Bakery scores "main oven fails" at likelihood 2, impact 5 = 10 → High, so it is reported to the owner and a standby-oven plan is agreed. "Pastries sell out early" scores 3 × 2 = 6 → Moderate, handled by the shift team.' },
+              { kind: 'real', body: 'On a rail project a signalling-supplier delay scored 4 × 5 = 20 lands Critical and goes straight to the sponsor with a recovery plan, while a minor landscaping risk at 2 × 2 = 4 stays Low. The <em>same grid</em> also ranks opportunities — an early-access chance in the top corner is exactly where you want to be.' },
+              { kind: 'callout', body: '<strong>Key idea:</strong> likelihood × impact → a band → an action and an audience. Low: monitor. Moderate: team. High: board. Critical: sponsor.' }
+            ],
+            check: {
+              scenario: 'One risk is judged likely (4) and its effect would be severe (5). Another is rated 1 for likelihood and 2 for impact.',
+              prompts: [
+                { q: 'Score each risk and name its band.', model: 'First: 4 × 5 = 20 → Critical (17–25). Second: 1 × 2 = 2 → Low (1–4).' },
+                { q: 'What should happen with each, according to the bands?', model: 'The Critical risk is escalated to the sponsor with a response now; the Low risk is simply accepted and monitored.' },
+                { q: 'Does the matrix work for opportunities too?', model: 'Yes — the same grid ranks opportunities; the top corner (very likely, very high benefit) is where you most want an opportunity to sit, and it earns the same attention as a top-corner threat.' }
+              ]
+            },
+            quiz: [
+              { q: 'On the 5×5 matrix, a risk scored likelihood 5 and impact 4 falls in which band?', options: ['Low', 'Moderate', 'High', 'Critical'], answer: 3, explain: '5 × 4 = 20, which is in the 17–25 Critical band — escalate to the sponsor.' },
+              { q: 'A Moderate (5–9) risk should normally be…', options: ['Escalated to the sponsor', 'Reported to the board', 'Treated within the team', 'Deleted from the register'], answer: 2, explain: 'Moderate risks are handled inside the team; High ones go to the board and Critical ones to the sponsor.' },
+              { q: 'The 5×5 matrix can be used for…', options: ['Threats only', 'Opportunities only', 'Both threats and opportunities', 'Issues only'], answer: 2, explain: 'The same grid ranks both; for opportunities the top corner is the goal rather than the danger.' }
+            ],
+            source: 'Guide ch. 4, step 3'
+          },
+          /* ---- L2.4 ---- */
+          {
+            id: 'i4', title: 'Risk Prioritisation', minutes: 7, icon: I.trend,
+            summary: 'Red corner first — and weigh urgency, proximity and detectability too.',
+            objectives: ['Prioritise by band first — the red corner leads', 'Add the human factors: urgency, proximity, detectability and more', 'See why two equal scores can still need very different attention'],
+            sections: [
+              { kind: 'concept', heading: 'Score first, then judgement', body: 'Prioritisation decides the <strong>order</strong> of attention. The matrix band is the starting point — the red (Critical) corner comes first. But two risks can share a score and still deserve very different attention, so good teams layer extra factors on top.' },
+              { kind: 'simple', body: 'Beyond likelihood and impact, weigh <strong>urgency</strong> (how soon must we act?), <strong>proximity</strong> (how soon does it bite?), <strong>detectability</strong> (will we see it coming?), <strong>manageability</strong>, <strong>connectivity</strong> (does it trigger others?) and <strong>strategic impact</strong>. A risk that is hard to detect and strikes next week beats an equal-scored one months away and obvious.' },
+              { kind: 'everyday', body: 'Two chores both "important": renew a passport that expires next week (urgent, close) and service the car (important, months away). Equal on a list, but proximity decides what you do today.' },
+              { kind: 'business', body: 'Maya has two High risks both scoring 12. One (a visa approval) is due in ten days and hard to detect early; the other (a marketing clash) is three months off and obvious. She puts the visa first — proximity and detectability break the tie.' },
+              { kind: 'real', body: 'On a programme, two risks tie at 15. One sits on the critical path and would trigger three others (high connectivity); the other is isolated. The connected one is prioritised, because its knock-on reach makes it far more dangerous than its score alone suggests.' },
+              { kind: 'callout', body: '<strong>In plain words:</strong> start with the band, then let urgency, proximity, detectability and connectivity break the ties. The score ranks; judgement sequences.' }
+            ],
+            check: {
+              scenario: 'Two risks both score 12 (High). Risk A would hit next week and is hard to spot in advance. Risk B would hit in six months and is very obvious.',
+              prompts: [
+                { q: 'Which would you tackle first, and why?', model: 'Risk A — although the scores tie, it is closer (proximity), more urgent and harder to detect, so it needs action now; Risk B is distant and will be easy to see coming.' },
+                { q: 'Name two factors beyond likelihood and impact that helped you decide.', model: 'Any two of: urgency, proximity, detectability, manageability, connectivity, strategic impact. Here proximity and detectability were decisive.' }
+              ]
+            },
+            quiz: [
+              { q: 'Prioritisation starts from the matrix band, but adds factors such as…', options: ['Colour of the logo', 'Urgency, proximity and detectability', 'The owner’s job title', 'The register’s file name'], answer: 1, explain: 'Urgency, proximity, detectability, manageability, connectivity and strategic impact refine the order beyond the raw score.' },
+              { q: 'Two risks share a score of 12. One triggers three other risks; the other is isolated. Which ranks higher?', options: ['The isolated one', 'The one that triggers others', 'They are identical', 'Neither — delete both'], answer: 1, explain: 'High connectivity means its knock-on reach makes it more dangerous than the score alone shows.' }
+            ],
+            source: 'Guide ch. 4 & Toolbox'
+          },
+          /* ---- L2.5 ---- */
+          {
+            id: 'i5', title: 'Risk Response Strategies', minutes: 9, icon: I.shield,
+            summary: 'Five ways to handle a threat, five to seize an opportunity.',
+            objectives: ['Recall the five threat responses and five opportunity responses', 'Match a response to a risk’s size and band', 'Watch for secondary and residual risk'],
+            sections: [
+              { kind: 'concept', heading: 'Five moves each way', body: 'Every threat has five possible responses: <strong>Escalate</strong> (hand it to a level that can own it), <strong>Avoid</strong> (remove it by changing the plan), <strong>Transfer</strong> (pay someone else to carry it, e.g. insurance), <strong>Mitigate</strong> (reduce its chance or impact) and <strong>Accept</strong> (live with it, with a reserve). Opportunities mirror them: <strong>Escalate, Exploit, Share, Enhance, Accept</strong>.' },
+              { kind: 'simple', body: 'Pick the response to fit the risk. Big, unbearable threats are avoided or transferred; moderate ones are mitigated; small ones are accepted with a reserve. Escalate when the risk is bigger than your authority. The same logic, flipped, chooses between exploiting, sharing or enhancing an opportunity.' },
+              { kind: 'everyday', body: 'Rain on a wedding: move it indoors (avoid), hire a marquee company that guarantees cover (transfer), hand out umbrellas (mitigate), or just hope and keep towels handy (accept). Four real choices, not one.' },
+              { kind: 'business', body: 'The Lighthouse Bakery <em>transfers</em> the fire risk with insurance, <em>mitigates</em> the single-supplier risk by keeping a standby supplier, and <em>accepts</em> the tiny risk of a one-off late delivery with a small buffer of stock. For a bulk-discount offer it <em>exploits</em> the opportunity by committing early.' },
+              { kind: 'real', body: 'MetroLink <em>avoids</em> a hazardous crossing by rerouting, <em>transfers</em> design-defect risk through the contract, and <em>exploits</em> a chance to reuse a proven tunnel design. It also tracks the <strong>secondary risk</strong> the reroute creates (new land access) and the <strong>residual risk</strong> left after insurance.' },
+              { kind: 'callout', body: '<strong>Watch the tail:</strong> every response can create a <strong>secondary risk</strong> (a new risk born of your action) and leaves <strong>residual risk</strong> (what remains afterwards). Plan for both.' }
+            ],
+            check: {
+              scenario: 'A project depends on one specialist contractor who might go bust. The impact would be severe.',
+              prompts: [
+                { q: 'Suggest one Avoid, one Transfer and one Mitigate response.', model: 'Avoid: redesign so the specialist work is no longer needed. Transfer: a contract/bond or insurance that makes another party carry the cost of failure. Mitigate: line up a second qualified contractor and keep them warm to cut the impact of a failure.' },
+                { q: 'What secondary risk might your chosen response create?', model: 'E.g. bringing in a second contractor introduces a coordination/quality-consistency risk; a redesign introduces a schedule risk. Any new risk born of the response.' },
+                { q: 'What is the residual risk here?', model: 'Whatever threat remains after the response — e.g. even with a backup contractor, some delay while switching over is still possible. It is the leftover risk to accept and monitor.' }
+              ]
+            },
+            quiz: [
+              { q: 'Which is NOT one of the five threat responses?', options: ['Avoid', 'Transfer', 'Enhance', 'Accept'], answer: 2, explain: 'Enhance is an OPPORTUNITY response. The five threat responses are Escalate, Avoid, Transfer, Mitigate, Accept.' },
+              { q: 'Buying insurance against a risk is an example of…', options: ['Avoiding', 'Transferring', 'Mitigating', 'Accepting'], answer: 1, explain: 'Transfer pays a third party to carry the threat; insurance is the classic example.' },
+              { q: 'A new risk created by your response to another risk is called a…', options: ['Residual risk', 'Secondary risk', 'Primary risk', 'Known known'], answer: 1, explain: 'A secondary risk is born of the response; residual risk is what is left over after it.' }
+            ],
+            source: 'Guide ch. 4, step 5'
+          },
+          /* ---- L2.6 ---- */
+          {
+            id: 'i6', title: 'Risk Ownership', minutes: 6, icon: I.users,
+            summary: 'Accountability, responsibility and authority — every risk gets a named owner.',
+            objectives: ['Separate accountability, responsibility and authority', 'Explain why every risk needs one named owner', 'Spot the danger of an unowned risk'],
+            sections: [
+              { kind: 'concept', heading: 'One name beside every risk', body: 'A risk with no owner is a risk nobody is really watching. The <strong>risk owner</strong> is the single named person accountable for seeing a risk through — monitoring it, driving its response and reporting on it. One risk, one owner.' },
+              { kind: 'simple', body: 'Three words sit behind ownership. <strong>Accountability</strong> is the buck stopping with one named person. <strong>Responsibility</strong> is doing the actual work (which can be delegated). <strong>Authority</strong> is the power to decide and spend within agreed limits. An owner needs enough authority to act, or ownership is a name without teeth.' },
+              { kind: 'everyday', body: 'If "someone" should book the venue, no one does. Name a person — "Sam books the venue by Friday" — and it happens. Ownership is just that, applied to risk.' },
+              { kind: 'business', body: 'Maya refuses to close an identification workshop until every risk has a named owner with authority to act. The supplier risk is owned by the procurement lead; the tech risk by the engineering lead. Each can decide and spend within a set limit.' },
+              { kind: 'real', body: 'On a major project each High and Critical risk names an owner senior enough to act — a package manager or department head — not a junior with no budget. If a risk outgrows an owner’s authority, it is escalated, not left to drift.' },
+              { kind: 'callout', body: '<strong>Remember:</strong> accountable (one name) ≠ responsible (does the work) ≠ authority (power to act). Give every risk an owner with all three in proportion to its size.' }
+            ],
+            check: {
+              scenario: 'A register lists 20 risks. Five have no owner; three are "owned" by a junior with no budget or decision power.',
+              prompts: [
+                { q: 'What is wrong with the five unowned risks?', model: 'No one is accountable for watching them or driving a response, so they will drift until they become issues. Every risk needs one named owner.' },
+                { q: 'What is wrong with giving three to a junior with no authority?', model: 'Accountability without authority is a name without teeth — the owner cannot decide or spend to act, so the response stalls. Ownership must carry enough authority, and be escalated if the risk outgrows it.' }
+              ]
+            },
+            quiz: [
+              { q: 'The risk owner is best described as…', options: ['Whoever found the risk', 'The single named person accountable for seeing it through', 'A committee', 'The project’s most junior member'], answer: 1, explain: 'One named, accountable person per risk — with enough authority to act.' },
+              { q: 'Accountability, responsibility and authority mean, in order…', options: ['Doing the work; the buck stops here; power to decide', 'The buck stops here; doing the work; power to decide', 'Power to decide; the buck stops here; doing the work', 'They all mean the same thing'], answer: 1, explain: 'Accountable = the buck stops with one name; responsible = does the work; authority = power to decide and spend.' }
+            ],
+            source: 'Guide ch. 3'
+          },
+          /* ---- L2.7 ---- */
+          {
+            id: 'i7', title: 'Risk Monitoring', minutes: 7, icon: I.refresh,
+            summary: 'Watch, review and repeat as things change.',
+            objectives: ['List what monitoring actually watches', 'Explain why monitoring closes the loop', 'Capture lessons learned so the next project starts ahead'],
+            sections: [
+              { kind: 'concept', heading: 'Keep watching — the loop never really stops', body: 'Monitoring is the step that keeps the whole method alive. It <strong>tracks known risks</strong>, <strong>watches for new ones</strong>, <strong>tests whether responses are working</strong>, <strong>updates records and reserves</strong>, and <strong>reviews the approach</strong> itself. Risk is a moving target; without monitoring the register goes stale within weeks.' },
+              { kind: 'simple', body: 'Monitoring answers four questions on a regular beat: are the risks we knew about changing? Are new risks appearing? Are our responses working? Do our reserves still fit? When the answer shifts, the register and the contingency are updated — and the cycle loops back to identification.' },
+              { kind: 'everyday', body: 'On a long drive you keep glancing at the fuel gauge, the map and the sky. Nothing may change for an hour — then the fuel drops or clouds gather and you act. Monitoring is that steady glance, not a one-off check at the start.' },
+              { kind: 'business', body: 'Maya spends ten minutes at each weekly stand-up reviewing the top risks: what moved, what is new, did last week’s responses work. Twice a quarter she tests whether the contingency reserve still matches the live risk — and trims or tops it up.' },
+              { kind: 'real', body: 'On a construction programme, monitoring is a standing agenda item: trigger dates are checked, closed risks archived, emerging ground risks added, and reserves re-forecast. At the end the team runs a <strong>lessons-learned</strong> review so the next project starts with today’s hard-won knowledge.' },
+              { kind: 'callout', body: '<strong>Close the loop:</strong> monitoring feeds straight back into identifying and assessing — and lessons learned hand the next project a head start.' }
+            ],
+            check: {
+              scenario: 'A team wrote a strong risk register at kick-off, filed it, and has not opened it in two months. The project has changed a lot since.',
+              prompts: [
+                { q: 'What is the problem with "write it once and file it"?', model: 'Risk is a moving target — known risks change, new ones appear, responses may be failing and reserves may no longer fit. An unmonitored register goes stale and stops protecting the project.' },
+                { q: 'Name three things regular monitoring should actually check.', model: 'Any three of: are known risks changing; are new risks appearing; are responses working; do records and reserves still fit; is the overall approach still right.' },
+                { q: 'Why hold a lessons-learned review at the end?', model: 'So the knowledge gained is captured and handed on — the next project starts ahead instead of relearning the same lessons. It closes the loop for the organisation, not just the project.' }
+              ]
+            },
+            quiz: [
+              { q: 'Risk monitoring is best described as…', options: ['A one-time check at kick-off', 'A repeating watch that tracks, tests and updates', 'A legal sign-off', 'Deleting old risks'], answer: 1, explain: 'It tracks known risks, finds new ones, tests responses and updates records and reserves — on a regular beat, looping back to identification.' },
+              { q: 'Monitoring finds that a response is NOT working. What should happen?', options: ['Ignore it until the end', 'Update the register and choose a new response', 'Close the risk', 'Blame the owner'], answer: 1, explain: 'Monitoring feeds back into the loop — the register is updated and a better response is planned.' },
+              { q: 'Capturing lessons learned mainly benefits…', options: ['Only this project', 'The next project and the wider organisation', 'The auditor only', 'No one'], answer: 1, explain: 'Lessons learned hand the next project a head start and build organisational knowledge.' }
+            ],
+            source: 'Guide ch. 4, step 7'
+          }
         ]
       },
 
