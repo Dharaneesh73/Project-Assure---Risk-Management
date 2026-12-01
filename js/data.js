@@ -452,13 +452,193 @@ window.RM = window.RM || {};
         id: 3, name: 'Advanced', tag: 'Analysis & governance', icon: I.chart, prereq: 2,
         blurb: 'Plan the approach, analyse qualitatively and quantitatively, treat, report, govern and document.',
         lessons: [
-          { id: 'a1', title: 'Risk Management Planning', status: 'outline', minutes: 8, icon: I.clipboard, summary: 'Decide the rules of the game before you start.', preview: 'Set the approach (how often you review, which tools, who does what), agree shared words and ratings, right-size the effort, and capture appetite. A valid plan is accepted by stakeholders, free of bias, and worth more than it costs.', source: 'Guide ch. 4, step 1' },
-          { id: 'a2', title: 'Qualitative Risk Analysis', status: 'outline', minutes: 8, icon: I.grid, summary: 'A fast first pass that points your attention.', preview: 'Rank risks quickly by likelihood and impact using the probability-and-impact matrix and affinity diagrams; check data quality before you rely on it.', source: 'Guide ch. 4, step 3 & Toolbox' },
-          { id: 'a3', title: 'Quantitative Risk Analysis', status: 'outline', minutes: 10, icon: I.chart, summary: 'Put defensible numbers on the big risks.', preview: 'Expected value (chance × impact), decision trees and Monte Carlo simulation turn gut feel into figures. Monte Carlo shows the range of outcomes (e.g. P50/P80/P90), so contingency is set at a confidence level, not a flat percentage. Use it when the cost of being wrong justifies it.', source: 'Guide ch. 4, step 4 & Toolbox' },
-          { id: 'a4', title: 'Risk Treatment Planning', status: 'outline', minutes: 8, icon: I.shield, summary: 'Choose and defend the right response.', preview: 'Contingency planning, scenario analysis, multi-criteria analysis and force-field analysis help you pick clearly when several responses compete.', source: 'Guide Toolbox' },
-          { id: 'a5', title: 'Risk Reporting', status: 'outline', minutes: 7, icon: I.file, summary: 'Short, decision-led reports: top risks, trend, response status.', preview: 'Report against trend, not just status — written for boards, lenders and bid committees so they can act.', source: 'Guide ch. 5–7' },
-          { id: 'a6', title: 'Risk Governance', status: 'outline', minutes: 8, icon: I.scale, summary: 'Controls that prove the method is really working.', preview: 'Controls are simple checks: are we doing what we said, and is it adequate? Portfolio, program and project controls keep each level on track.', source: 'Guide ch. 5–7, Appendices' },
-          { id: 'a7', title: 'Risk Documentation', status: 'outline', minutes: 7, icon: I.docs, summary: 'The records that make risk management repeatable.', preview: 'Risk registers, breakdown structures, assessment matrices, treatment plans and review minutes — the documents that carry the method. Explore them in the Documentation Centre.', source: 'Guide Toolbox & Documentation Centre' }
+          /* ---- L3.1 ---- */
+          {
+            id: 'a1', title: 'Risk Management Planning', minutes: 8, icon: I.clipboard,
+            summary: 'Decide the rules of the game before you start.',
+            objectives: ['Set the risk approach before identifying anything', 'Agree shared words, ratings and roles up front', 'Right-size the effort and capture risk appetite'],
+            sections: [
+              { kind: 'concept', heading: 'Agree the rules before you play', body: 'Planning is step one of the life cycle and the easiest to skip — which is why so many risk efforts drift. Before you name a single risk you decide <strong>how</strong> you will manage risk: how often you review, which tools you use, who does what, and the shared words and ratings everyone will use. A good plan makes every later step faster.' },
+              { kind: 'simple', body: 'Four questions settle the plan: <strong>what approach</strong> (review rhythm, tools, techniques), <strong>what shared language</strong> (agreed terms and a common 1–5 scale), <strong>how much effort</strong> (right-sized to the stakes), and <strong>what appetite</strong> (how much risk the organisation will accept). A plan is valid when stakeholders accept it, it is free of bias, and it is worth more than it costs.' },
+              { kind: 'everyday', body: 'Before a group trip you agree the ground rules: who books what, how you split costs, how you decide if plans change. Ten minutes up front saves a week of confusion later.' },
+              { kind: 'business', body: 'Maya opens a new project by agreeing the plan on one page: fortnightly risk reviews, a shared 5×5 scale, named roles, and the sponsor’s appetite ("we will accept schedule risk but not safety risk"). Everyone now scores and escalates the same way.' },
+              { kind: 'real', body: 'On a major scheme the risk management plan is a formal document the client signs off: tools, thresholds, the 5×5 bands, review cadence and reporting lines. It right-sizes effort — a small enabling-works package gets a lighter touch than the main works.' },
+              { kind: 'callout', body: '<strong>In plain words:</strong> plan the <em>how</em> first — approach, shared language, effort and appetite — so the whole team manages risk the same way.' }
+            ],
+            check: {
+              scenario: 'A programme director says "just start listing risks, we’ll sort the process out later."',
+              prompts: [
+                { q: 'Why is starting without a plan risky in itself?', model: 'Without agreed words, ratings, roles and review rhythm, people score and escalate inconsistently, effort is mis-sized, and the register becomes an argument. Planning (step 1) makes every later step faster and comparable.' },
+                { q: 'Name two things the plan should fix before identification begins.', model: 'Any two of: the approach/review cadence and tools; a shared language and common 1–5 rating scale; how much effort fits the stakes; the organisation’s risk appetite; and who does what.' },
+                { q: 'What makes a risk plan "valid"?', model: 'Stakeholders accept it, it is free of bias, and it is worth more than it costs — the effort is proportionate to the project.' }
+              ]
+            },
+            quiz: [
+              { q: 'Risk management planning is which step of the life cycle?', options: ['The last step', 'Step one', 'An optional extra', 'Only for big projects'], answer: 1, explain: 'Planning the HOW comes first — before identifying any risks.' },
+              { q: 'A valid risk plan is one that…', options: ['Lists every possible risk', 'Is accepted by stakeholders, unbiased and worth more than it costs', 'Is written by the auditor', 'Never changes'], answer: 1, explain: 'Accepted, unbiased and proportionate — effort right-sized to the stakes.' },
+              { q: 'Right-sizing the effort means…', options: ['Treating every project identically', 'Matching the depth of effort to the stakes', 'Always using Monte Carlo', 'Skipping small risks'], answer: 1, explain: 'A small package gets a lighter touch than a major works contract.' }
+            ],
+            source: 'Guide ch. 4, step 1'
+          },
+          /* ---- L3.2 ---- */
+          {
+            id: 'a2', title: 'Qualitative Risk Analysis', minutes: 8, icon: I.grid,
+            summary: 'A fast first pass that points your attention.',
+            objectives: ['Run a quick likelihood×impact pass to rank risks', 'Use the probability-and-impact matrix and affinity grouping', 'Check data quality before trusting the ranking'],
+            sections: [
+              { kind: 'concept', heading: 'The fast pass that sorts the list', body: 'Qualitative analysis is the quick, subjective first pass: rate each risk’s likelihood and impact on a simple scale and let the probability-and-impact matrix rank them. It is fast, cheap and good enough for most risks — it points your limited attention at the few that matter before any heavy number-crunching.' },
+              { kind: 'simple', body: 'Two tools do most of the work. The <strong>5×5 matrix</strong> turns two judgements into a band. <strong>Affinity diagrams</strong> group similar risks so patterns show (e.g. "most of our High risks are supplier-related"). Before you trust the ranking, run a <strong>data-quality check</strong>: is the information behind each score reliable, or a guess?' },
+              { kind: 'everyday', body: 'Triaging a messy inbox: a two-second glance sorts each email into urgent / later / ignore. You are not measuring anything precisely — just ranking fast so you spend time where it counts.' },
+              { kind: 'business', body: 'Maya’s team scores 35 risks in an hour. Affinity grouping reveals that six of the top ten are tied to one supplier — a pattern no single risk showed. That insight reshapes the response plan before any numbers are run.' },
+              { kind: 'real', body: 'On a project the qualitative pass flags the top dozen risks for deeper study. The team tags each score with a confidence note; the low-confidence scores on big risks are the ones sent for quantitative analysis, not every risk.' },
+              { kind: 'callout', body: '<strong>Remember:</strong> qualitative analysis ranks fast and cheap. Check data quality, group for patterns, and only promote the shaky big risks to the slower quantitative pass.' }
+            ],
+            check: {
+              scenario: 'A team scores 40 risks in a morning using the 5×5 matrix. Some scores rest on hard data; others are pure guesses by one person.',
+              prompts: [
+                { q: 'What is the value of this fast qualitative pass?', model: 'It ranks all 40 cheaply so attention goes to the few highest, and grouping can reveal patterns (e.g. a common source) — without the cost of quantifying everything.' },
+                { q: 'Why does the mix of hard data and guesses matter?', model: 'The ranking is only as trustworthy as the data behind it. A data-quality check flags low-confidence scores; big risks with shaky scores are the ones worth a deeper (quantitative) look.' }
+              ]
+            },
+            quiz: [
+              { q: 'Qualitative risk analysis is best described as…', options: ['A precise numeric model', 'A fast, subjective first-pass ranking', 'A legal sign-off', 'A monitoring report'], answer: 1, explain: 'It ranks risks quickly by likelihood and impact to focus attention; precision comes later if justified.' },
+              { q: 'Before trusting a qualitative ranking you should…', options: ['Run Monte Carlo', 'Check the quality of the data behind the scores', 'Delete the low risks', 'Escalate everything'], answer: 1, explain: 'Scores built on guesses are unreliable; a data-quality check shows which to trust.' },
+              { q: 'Affinity grouping helps a team…', options: ['Set the budget', 'Spot patterns across similar risks', 'Pick the owner', 'Write the contract'], answer: 1, explain: 'Clustering similar risks reveals themes (e.g. a shared source) that single risks hide.' }
+            ],
+            source: 'Guide ch. 4, step 3 & Toolbox'
+          },
+          /* ---- L3.3 ---- */
+          {
+            id: 'a3', title: 'Quantitative Risk Analysis', minutes: 10, icon: I.chart,
+            summary: 'Put defensible numbers on the big risks.',
+            objectives: ['Use expected value, decision trees and Monte Carlo', 'Read P50/P80/P90 and set contingency at a confidence level', 'Know when quantifying is worth the effort'],
+            sections: [
+              { kind: 'concept', heading: 'Turn gut feel into figures', body: 'Quantitative analysis puts real numbers — days and money — on the few risks big enough to justify it. <strong>Expected value</strong> (chance × impact) gives one comparable figure; <strong>decision trees</strong> compare options with uncertain outcomes; <strong>Monte Carlo</strong> runs thousands of what-if trials to show the full <em>range</em> of outcomes.' },
+              { kind: 'simple', body: 'Monte Carlo’s output is a range, read as percentiles. <strong>P50</strong> is the fifty-fifty point; <strong>P80</strong> is the figure you will beat 80% of the time; <strong>P90</strong> is more cautious still. Contingency is then set at a chosen <em>confidence level</em> (e.g. fund to P80), not a flat 10% guess. The Monte Carlo Lab in this app lets you run exactly this.' },
+              { kind: 'everyday', body: 'Budgeting a wedding: instead of "about £10k", you realise there is a 50% chance it lands under £10k but an 80% chance it stays under £12k. You set aside to the £12k figure — funding a confidence level, not a hope.' },
+              { kind: 'business', body: 'Maya runs the project cost through Monte Carlo: P50 is ₹8.0 crore, P80 is ₹9.1 crore. She recommends funding to P80 and reports the ₹1.1 crore gap as the contingency that buys 80% confidence — a figure the board can defend.' },
+              { kind: 'real', body: 'On a schedule, a quantitative schedule risk analysis (QSRA) shows completion is P50 at 20 months but P80 at 24. The programme commits to 24 and holds the four months as a declared, owned reserve — not a flat percentage bolted on at the end.' },
+              { kind: 'callout', body: '<strong>Key idea:</strong> quantify only the big risks, read the range as P50/P80/P90, and set contingency at a confidence level you can defend. Try it in the Monte Carlo Lab.' }
+            ],
+            check: {
+              scenario: 'A Monte Carlo run on project cost gives P50 = £5.0m and P80 = £5.8m. The sponsor asks "so what number do we fund?"',
+              prompts: [
+                { q: 'What does the P80 figure of £5.8m actually mean?', model: 'There is an 80% chance the final cost comes in at or below £5.8m (and a 20% chance it exceeds it). It is the figure you will beat four times in five.' },
+                { q: 'How would you set contingency from these numbers?', model: 'Fund to a chosen confidence level: e.g. fund £5.8m (P80) and hold the £0.8m above the P50 base as contingency that buys 80% confidence — not a flat percentage.' },
+                { q: 'When is this effort NOT worth it?', model: 'For small or low-impact risks where the cost of modelling outweighs the value; most risks only need the fast qualitative pass. Quantify when the cost of being wrong justifies it.' }
+              ]
+            },
+            quiz: [
+              { q: 'A P80 cost of £5.8m means…', options: ['The cost will be exactly £5.8m', 'There is an 80% chance the cost is at or below £5.8m', 'The cost cannot exceed £5.8m', '£5.8m is the cheapest outcome'], answer: 1, explain: 'P80 = you come in at or under it 80% of the time; a 20% chance it is exceeded.' },
+              { q: 'Monte Carlo simulation is used to…', options: ['Rank risks by colour', 'Show the full range of outcomes from thousands of trials', 'Assign owners', 'Replace the risk register'], answer: 1, explain: 'It samples uncertainty many times to produce a distribution (P50/P80/P90).' },
+              { q: 'Good practice sets contingency…', options: ['At a flat 10%', 'At a chosen confidence level (e.g. P80)', 'At zero', 'At the P50 figure only'], answer: 1, explain: 'Fund to a defensible confidence level rather than a flat guess.' }
+            ],
+            source: 'Guide ch. 4, step 4 & Toolbox'
+          },
+          /* ---- L3.4 ---- */
+          {
+            id: 'a4', title: 'Risk Treatment Planning', minutes: 8, icon: I.shield,
+            summary: 'Choose and defend the right response.',
+            objectives: ['Move from "a response" to the best, defended response', 'Use contingency, scenario, multi-criteria and force-field analysis', 'Document the reasoning, not just the decision'],
+            sections: [
+              { kind: 'concept', heading: 'Choosing well when options compete', body: 'Treatment planning is where you turn a list of possible responses into a chosen, defended plan. When several responses compete — avoid vs transfer vs mitigate — you need a way to choose clearly and show your working, so the decision survives scrutiny later.' },
+              { kind: 'simple', body: 'Four tools help. <strong>Contingency planning</strong> prepares a fallback ("if X happens, we do Y"). <strong>Scenario analysis</strong> tests responses against several possible futures. <strong>Multi-criteria analysis (MCA)</strong> scores options against weighted criteria (cost, time, risk reduction). <strong>Force-field analysis</strong> weighs the forces for and against a change.' },
+              { kind: 'everyday', body: 'Choosing a used car: you don’t just pick a gut favourite — you score each on price, reliability and running cost (a mini MCA) so your choice is defensible when someone asks "why that one?".' },
+              { kind: 'business', body: 'Maya has three ways to de-risk a supplier: dual-source, hold buffer stock, or redesign. An MCA scoring cost, lead-time and resilience makes dual-sourcing the clear winner — and the scored table is her answer when finance challenges the spend.' },
+              { kind: 'real', body: 'On a major project the team uses scenario analysis to test a flood response against a mild, a median and a severe monsoon. The chosen treatment holds up in all three; the reasoning is recorded so an auditor can see why that option was picked.' },
+              { kind: 'callout', body: '<strong>In plain words:</strong> don’t just pick a response — choose it with a method (MCA, scenarios) and record the reasoning, so the decision is defensible.' }
+            ],
+            check: {
+              scenario: 'A manager picks a risk response on gut instinct and cannot explain, when challenged by finance, why it beat the alternatives.',
+              prompts: [
+                { q: 'What tool would make the choice defensible?', model: 'Multi-criteria analysis (MCA): score each option against weighted criteria (cost, time, risk reduction) so the winner — and the reasoning — is visible and defensible.' },
+                { q: 'How would scenario analysis strengthen the plan?', model: 'By testing each response against several plausible futures (mild/median/severe) so the chosen treatment holds up across them, not just the expected case.' }
+              ]
+            },
+            quiz: [
+              { q: 'Multi-criteria analysis helps you…', options: ['Avoid making a decision', 'Score competing options against weighted criteria', 'Set the P80', 'Assign the owner'], answer: 1, explain: 'MCA makes the trade-off explicit and the choice defensible.' },
+              { q: 'A contingency plan is…', options: ['A prepared fallback: "if X happens, we do Y"', 'A flat budget percentage', 'The risk register', 'A monitoring report'], answer: 0, explain: 'It is the ready response to pull if the risk materialises.' }
+            ],
+            source: 'Guide Toolbox'
+          },
+          /* ---- L3.5 ---- */
+          {
+            id: 'a5', title: 'Risk Reporting', minutes: 7, icon: I.file,
+            summary: 'Short, decision-led reports: top risks, trend, response status.',
+            objectives: ['Report for decisions, not for show', 'Show trend, not just a status snapshot', 'Tailor the report to its audience'],
+            sections: [
+              { kind: 'concept', heading: 'Report to drive a decision', body: 'A risk report earns its place only if it helps someone decide or act. The best reports are short and lead with what matters: the top risks, whether they are getting better or worse, and the status of responses. Everything else is appendix.' },
+              { kind: 'simple', body: 'The key move is reporting against <strong>trend</strong>, not just status. "Five High risks" tells a board little; "High risks down from eight to five, two new this month" tells them whether the ship is turning. Tailor it: a board wants the top five and the trend; a working team wants the full register.' },
+              { kind: 'everyday', body: 'A good weather app doesn’t just say "12°C" — it says "colder than yesterday, rain arriving by six". The change and the forecast are what you act on, not the single number.' },
+              { kind: 'business', body: 'Maya’s one-page monthly report shows the top five risks, an arrow for each (↑ ↓ →), response status, and the contingency position. The board reads it in two minutes and knows exactly where to push.' },
+              { kind: 'real', body: 'For lenders and a bid committee, the report is written in their language: exposure against the P80, trend since last period, and the few decisions needed now. It is built to be acted on, not filed.' },
+              { kind: 'callout', body: '<strong>Remember:</strong> short, decision-led, trend-aware and audience-tailored. If a report drives no decision, it is overhead.' }
+            ],
+            check: {
+              scenario: 'A board complains that the monthly risk report is 20 pages, lists every risk equally, and never shows whether things are improving.',
+              prompts: [
+                { q: 'Name two concrete fixes.', model: 'Lead with the top five risks (not all), and show trend arrows (improving/worsening) and response status rather than a flat snapshot; push the full list to an appendix.' },
+                { q: 'Why does "trend, not just status" matter to a board?', model: 'A snapshot ("five High risks") doesn’t say whether the situation is getting better or worse; trend ("down from eight, two new") tells them if their actions are working and where to push.' }
+              ]
+            },
+            quiz: [
+              { q: 'The best risk reports lead with…', options: ['Every risk, equally weighted', 'The top risks, trend and response status', 'The full methodology', 'The meeting minutes'], answer: 1, explain: 'Decision-led: top risks, whether they are improving, and what is being done.' },
+              { q: 'Reporting "against trend" means showing…', options: ['Only today’s status', 'Whether risks are getting better or worse over time', 'The budget', 'The owner list'], answer: 1, explain: 'Trend reveals whether the response effort is actually working.' }
+            ],
+            source: 'Guide ch. 5–7'
+          },
+          /* ---- L3.6 ---- */
+          {
+            id: 'a6', title: 'Risk Governance', minutes: 8, icon: I.scale,
+            summary: 'Controls that prove the method is really working.',
+            objectives: ['Define a control as a simple check', 'Know the portfolio, program and project control levels', 'See how governance keeps each level honest'],
+            sections: [
+              { kind: 'concept', heading: 'Checks that keep the method honest', body: 'Governance is how an organisation proves its risk method is actually working, not just written down. At its heart are <strong>controls</strong> — simple checks that ask two questions: <em>are we doing what we said we would?</em> and <em>is it adequate?</em>' },
+              { kind: 'simple', body: 'Controls sit at three levels. <strong>Project controls</strong> check a single delivery effort. <strong>Program controls</strong> check that related projects add up and the seams are covered. <strong>Portfolio controls</strong> check the whole organisation’s position against its appetite. Each level keeps the one below honest and feeds the one above.' },
+              { kind: 'everyday', body: 'A home budget has controls too: a monthly statement check (are we spending as planned?) and a yearly review (is the plan still adequate?). Without them, good intentions quietly drift.' },
+              { kind: 'business', body: 'The Lighthouse Bakery’s owner runs a simple monthly control: pull the risk register, confirm every High risk has an active response, and check the reserve still fits. Ten minutes that catches drift before it bites.' },
+              { kind: 'real', body: 'On a programme, an independent assurance review (a control) checks that project registers are live, owners are acting and escalation is working. It reports to the portfolio level, which checks the whole exposure against appetite.' },
+              { kind: 'callout', body: '<strong>Key idea:</strong> a control is a simple check — "doing what we said?" and "is it adequate?" — run at project, program and portfolio level to keep each honest.' }
+            ],
+            check: {
+              scenario: 'An organisation has a polished risk policy, but no one checks whether teams actually follow it or whether it is working.',
+              prompts: [
+                { q: 'What is missing, in one word, and what does it do?', model: 'Controls — simple checks that ask whether teams are doing what the method says and whether it is adequate. Without them the policy is just paper.' },
+                { q: 'Give an example of a control at project level and at portfolio level.', model: 'Project: check every High risk has an active, owned response. Portfolio: check the organisation’s total exposure against its stated appetite. Each keeps its level honest and feeds the one above.' }
+              ]
+            },
+            quiz: [
+              { q: 'A control is best described as…', options: ['A new risk', 'A simple check: are we doing what we said, and is it adequate?', 'A budget line', 'A type of report'], answer: 1, explain: 'Controls verify the method is followed and sufficient.' },
+              { q: 'Governance controls operate at which levels?', options: ['Project only', 'Project, program and portfolio', 'Board only', 'None — they are optional'], answer: 1, explain: 'Each level checks the one below and feeds the one above.' }
+            ],
+            source: 'Guide ch. 5–7, Appendices'
+          },
+          /* ---- L3.7 ---- */
+          {
+            id: 'a7', title: 'Risk Documentation', minutes: 7, icon: I.docs,
+            summary: 'The records that make risk management repeatable.',
+            objectives: ['Name the core risk documents and what each does', 'See documentation as the method’s memory', 'Know where to find the live templates'],
+            sections: [
+              { kind: 'concept', heading: 'The records that carry the method', body: 'Documentation is what makes risk management repeatable and auditable — the memory of the method. Without it, every project reinvents the wheel and nothing survives a change of staff. The documents are not bureaucracy; they are the method made durable.' },
+              { kind: 'simple', body: 'The core set: the <strong>risk register</strong> (the live list of risks, owners, scores, responses, trigger dates), the <strong>Risk Breakdown Structure</strong> (risks grouped by source), the <strong>probability-and-impact matrix</strong> (the scoring grid), <strong>treatment plans</strong> (chosen responses) and <strong>review minutes</strong> (what changed and why). Live examples sit in this app’s Documentation Centre.' },
+              { kind: 'everyday', body: 'A recipe box is documentation: it lets anyone recreate the dish, and it captures the tweak that made it better last time. Risk documents do the same for a project.' },
+              { kind: 'business', body: 'When Maya hands over, the next manager reads the register, the treatment plans and the last three review minutes — and is up to speed in an hour instead of a fortnight. The documents carried the knowledge.' },
+              { kind: 'real', body: 'On a major scheme the register, RBS, matrix and review minutes form an audit trail a lender or auditor can follow end to end — proof the method was applied, not just promised.' },
+              { kind: 'callout', body: '<strong>Remember:</strong> the register, RBS, matrix, treatment plans and minutes are the method’s memory — repeatable, handover-proof and auditable. Explore them in the Documentation Centre.' }
+            ],
+            check: {
+              scenario: 'A project manager keeps all risk knowledge in their head. They leave suddenly and the replacement has nothing to work from.',
+              prompts: [
+                { q: 'What was the real failure here?', model: 'No documentation — the method’s memory lived in one head. A live risk register, treatment plans and review minutes would have carried the knowledge to the successor.' },
+                { q: 'Name three core risk documents and what each holds.', model: 'Any three: risk register (risks, owners, scores, responses, triggers); Risk Breakdown Structure (risks grouped by source); probability-and-impact matrix (scoring grid); treatment plans (chosen responses); review minutes (what changed and why).' }
+              ]
+            },
+            quiz: [
+              { q: 'The live list of risks with owners, scores, responses and trigger dates is the…', options: ['Risk register', 'Risk Breakdown Structure', 'Matrix', 'Review minutes'], answer: 0, explain: 'The register is the method’s working record.' },
+              { q: 'Risk documentation mainly exists to…', options: ['Satisfy bureaucracy', 'Make the method repeatable, handover-proof and auditable', 'Replace the risk owner', 'Set the budget'], answer: 1, explain: 'It is the durable memory of the method.' }
+            ],
+            source: 'Guide Toolbox & Documentation Centre'
+          }
         ]
       },
 
@@ -467,13 +647,188 @@ window.RM = window.RM || {};
         id: 4, name: 'Professional', tag: 'Organisational simulation', icon: I.building, prereq: 3,
         blurb: 'Risk across a whole organisation — departments, roles, workshops, escalation and a full simulation.',
         lessons: [
-          { id: 'p1', title: 'Organisational Risk Management', status: 'outline', minutes: 9, icon: I.building, summary: 'One shared method, tailored at every level.', preview: 'Enterprise risk management adds up every risk so leaders see the company’s true position: strategy cascades down, risks escalate up, effort scales to fit, and the company stays close to the risk it chose to take.', source: 'Guide ch. 3 & Appendix X7' },
-          { id: 'p2', title: 'Departmental Risk Management', status: 'outline', minutes: 8, icon: I.users, summary: 'Each department contributes its own expertise.', preview: 'Finance, Procurement, Engineering, Construction, HSE and Quality each see different risks. Risk is handled where it fits best and passed up when it grows beyond that reach.', source: 'Guide ch. 3 & 7' },
-          { id: 'p3', title: 'Risk Workshops', status: 'outline', minutes: 8, icon: I.users, summary: 'Facilitated sessions that draw out threats and opportunities.', preview: 'Structured sessions with owner, designer and contractor capture risks against a defined scope, programme and contract — the people closest to the work surface what one mind would miss.', source: 'PA practice & Guide Toolbox' },
-          { id: 'p4', title: 'Project Risk Management', status: 'outline', minutes: 9, icon: I.target, summary: 'Protect scope, schedule and cost on the ground.', preview: 'At the sharp end every risk is judged by which of scope, schedule or cost it threatens. Handle what you can fund and control; escalate what you cannot — escalation is not failure.', source: 'Guide ch. 7' },
-          { id: 'p5', title: 'Management Reporting', status: 'outline', minutes: 7, icon: I.chart, summary: 'Give leaders a clear, shared view of exposure.', preview: 'Every High and Critical risk has an owner, a response and a cost; each percentile binds to an action. The gap between P50 and P80 is held and reported like money.', source: 'PA practice & Guide ch. 5–7' },
-          { id: 'p6', title: 'Escalation and Governance', status: 'outline', minutes: 7, icon: I.flag, summary: 'Send a risk to whoever can actually resolve it.', preview: 'Thresholds set clear lines; above the ceiling a risk must go up a level. The same risk can climb enterprise → portfolio → program → project as its reach grows.', source: 'Guide ch. 2 & 3' },
-          { id: 'p7', title: 'Professional Risk Management Simulation', status: 'outline', minutes: 15, icon: I.sim, summary: 'Run risk management for a full organisation — the capstone.', preview: 'Interact with roles, receive departmental updates, request information and make decisions with consequences. A beginner version is available now in the Simulation Centre; the full organisational simulation is the capstone of this release track.', source: 'Simulation Centre' }
+          /* ---- L4.1 ---- */
+          {
+            id: 'p1', title: 'Organisational Risk Management', minutes: 9, icon: I.building,
+            summary: 'One shared method, tailored at every level.',
+            objectives: ['Explain enterprise risk management in one line', 'See how strategy cascades down and risk escalates up', 'Understand staying close to chosen risk appetite'],
+            sections: [
+              { kind: 'concept', heading: 'The whole company’s risk, added up', body: 'Organisational (enterprise) risk management rolls up every risk so leaders can see the company’s <strong>true position</strong>, not just one project’s. One shared method runs at every level, tailored to fit: strategy cascades <em>down</em>, risks escalate <em>up</em>, and effort scales to the stakes.' },
+              { kind: 'simple', body: 'The aim is to keep the organisation <strong>close to the risk it chose to take</strong> — its appetite. Too much exposure and it is gambling; too little and it is leaving value on the table. ERM is the steering that keeps it in the lane it picked.' },
+              { kind: 'everyday', body: 'A household "ERM": you don’t just manage one bill — you look at all income, debts and savings together to see whether the family is over- or under-exposed, and adjust.' },
+              { kind: 'business', body: 'The Lighthouse Bakery grows into a chain. Head office now rolls up each shop’s risks — supply, staffing, lease — into one view, so a supplier weakness showing across five shops is seen as the enterprise risk it is, not five separate ones.' },
+              { kind: 'real', body: 'An infrastructure owner aggregates risk across a portfolio of schemes. A common escalation and scoring method means a ground risk on one project and a funding risk on another can be compared and ranked at board level against the same appetite.' },
+              { kind: 'callout', body: '<strong>Key idea:</strong> one shared method, tailored at each level — strategy down, risk up — keeping the organisation close to the risk it chose to take.' }
+            ],
+            check: {
+              scenario: 'Five projects each manage risk well on their own, but the board has no single view of the company’s total exposure.',
+              prompts: [
+                { q: 'What is the gap, and what fixes it?', model: 'There is no enterprise rollup — risks are managed locally but never aggregated. ERM with a shared scoring/escalation method rolls them into one board-level view of true exposure.' },
+                { q: 'Why does "staying close to appetite" matter?', model: 'Too much exposure means the organisation is gambling beyond what it chose to accept; too little means it is forgoing value. ERM steers it toward the risk level it deliberately picked.' }
+              ]
+            },
+            quiz: [
+              { q: 'Enterprise risk management mainly gives leaders…', options: ['One project’s risks', 'The whole organisation’s true risk position', 'A single risk owner', 'A budget'], answer: 1, explain: 'It aggregates risk across the organisation into one view.' },
+              { q: 'In ERM, strategy cascades ___ and risk escalates ___.', options: ['up; down', 'down; up', 'down; down', 'up; up'], answer: 1, explain: 'Strategy flows down the levels; risks escalate up them.' }
+            ],
+            source: 'Guide ch. 3 & Appendix X7'
+          },
+          /* ---- L4.2 ---- */
+          {
+            id: 'p2', title: 'Departmental Risk Management', minutes: 8, icon: I.users,
+            summary: 'Each department contributes its own expertise.',
+            objectives: ['See why each department surfaces different risks', 'Handle risk where it fits best', 'Pass risk up when it outgrows a department'],
+            sections: [
+              { kind: 'concept', heading: 'Different eyes, different risks', body: 'Each department sees risks others miss. <strong>Finance</strong> sees cash-flow and funding; <strong>Procurement</strong> sees supplier and contract risk; <strong>Engineering</strong> and <strong>Construction</strong> see technical and buildability risk; <strong>HSE</strong> sees safety; <strong>Quality</strong> sees defects. Good organisational risk management taps all of them.' },
+              { kind: 'simple', body: 'The rule is <strong>handle risk where it fits best</strong>, and pass it up when it grows beyond that department’s reach. A supplier risk starts with Procurement; if it threatens the whole programme’s funding, it escalates to where it can be owned.' },
+              { kind: 'everyday', body: 'In a household, whoever has the expertise handles the matter — one person the car, another the finances — but a big decision (moving house) goes to everyone. Risk works the same way.' },
+              { kind: 'business', body: 'The bakery chain asks each function — supply, HR, finance, food-safety — to bring its own top risks to the monthly review. The food-safety lead flags a cold-chain risk no one else would have seen.' },
+              { kind: 'real', body: 'On a construction programme, HSE owns the working-at-height risk, Procurement owns the steel-supplier risk, and Engineering owns the ground risk — each with the expertise to manage it, escalating only what outgrows them.' },
+              { kind: 'callout', body: '<strong>In plain words:</strong> each department sees and handles its own risks; a risk climbs only when it grows beyond that department’s reach.' }
+            ],
+            check: {
+              scenario: 'A company lets only the central PMO identify risks. Front-line departments are never asked.',
+              prompts: [
+                { q: 'What does this approach miss?', model: 'The specialist risks each department sees — cash-flow (Finance), supplier (Procurement), buildability (Engineering), safety (HSE), defects (Quality). A central team alone has blind spots.' },
+                { q: 'When should a departmental risk be passed up?', model: 'When it grows beyond that department’s reach or authority to manage — then it escalates to the level that can own it.' }
+              ]
+            },
+            quiz: [
+              { q: 'Departmental risk management works because…', options: ['One team sees everything', 'Each department surfaces risks others would miss', 'Only Finance matters', 'Risks never move'], answer: 1, explain: 'Different functions have different expertise and different blind spots.' },
+              { q: 'A departmental risk should be escalated when…', options: ['It is first identified', 'It grows beyond the department’s reach', 'It is low priority', 'Never'], answer: 1, explain: 'Handle it where it fits best; pass it up when it outgrows that level.' }
+            ],
+            source: 'Guide ch. 3 & 7'
+          },
+          /* ---- L4.3 ---- */
+          {
+            id: 'p3', title: 'Risk Workshops', minutes: 8, icon: I.users,
+            summary: 'Facilitated sessions that draw out threats and opportunities.',
+            objectives: ['Explain what a risk workshop is for', 'Know who should be in the room', 'Run a session against a defined scope and contract'],
+            sections: [
+              { kind: 'concept', heading: 'Many minds, one room', body: 'A risk workshop is a structured, facilitated session that pulls risks out of the people closest to the work. The premise is simple: the owner, the designer and the contractor together surface what any one of them, alone, would miss.' },
+              { kind: 'simple', body: 'A good workshop has three ingredients: the <strong>right people</strong> (those who know the work), a <strong>defined scope</strong> (a specific programme, package or contract to focus on), and a <strong>facilitator</strong> who keeps it structured — prompting for both threats and opportunities, and capturing an owner for each.' },
+              { kind: 'everyday', body: 'Planning a big family event, you gather everyone for one session rather than guessing alone — because Aunt Mira remembers the allergy and Cousin Sam knows the venue. Collective memory beats one planner.' },
+              { kind: 'business', body: 'Maya runs a 90-minute workshop before a major phase: design lead, build lead, procurement and the client in one room, walking a prompt list against the phase scope. Twenty risks surface in an afternoon, each with an owner.' },
+              { kind: 'real', body: 'On a scheme, an early risk workshop with owner, designer and contractor captures risks against the defined scope, programme and contract. The seams between their contracts — where risks hide — get named precisely because all three are present.' },
+              { kind: 'callout', body: '<strong>Remember:</strong> the right people + a defined scope + a facilitator = risks that one mind would never surface, each leaving the room with an owner.' }
+            ],
+            check: {
+              scenario: 'A project runs its risk workshop with only the project manager present, reviewing a vague "whole project" scope.',
+              prompts: [
+                { q: 'Name two weaknesses of this setup.', model: 'Wrong people — one person misses the designer’s and contractor’s views and the seams between them; and an undefined scope makes the session unfocused. Workshops need the right mix of people and a specific scope.' },
+                { q: 'Why does having owner, designer and contractor together matter most?', model: 'The biggest risks hide in the handovers between their roles/contracts; only with all three present do those seam risks get surfaced and owned.' }
+              ]
+            },
+            quiz: [
+              { q: 'A risk workshop’s main strength is…', options: ['Speed over accuracy', 'Surfacing risks that one person would miss', 'Avoiding documentation', 'Replacing the register'], answer: 1, explain: 'Many informed minds in one room beat a single planner.' },
+              { q: 'A good workshop needs the right people, a facilitator and…', options: ['A defined scope to focus on', 'No agenda', 'Only senior managers', 'A finished register'], answer: 0, explain: 'A specific scope/programme/contract keeps the session focused.' }
+            ],
+            source: 'PA practice & Guide Toolbox'
+          },
+          /* ---- L4.4 ---- */
+          {
+            id: 'p4', title: 'Project Risk Management', minutes: 9, icon: I.target,
+            summary: 'Protect scope, schedule and cost on the ground.',
+            objectives: ['Judge each risk by which of scope, schedule or cost it threatens', 'Handle what you can fund and control', 'Escalate what you cannot — without shame'],
+            sections: [
+              { kind: 'concept', heading: 'The sharp end: scope, schedule, cost', body: 'At project level every risk is judged by which of the three it threatens: <strong>scope</strong> (what we deliver), <strong>schedule</strong> (when) or <strong>cost</strong> (how much). These are the project’s promises, and risk management on the ground is about protecting them.' },
+              { kind: 'simple', body: 'The project team <strong>handles what it can fund and control</strong>, and <strong>escalates what it cannot</strong>. Escalation is not failure — it is sending a risk to the level that actually has the authority or budget to resolve it. The skill is knowing which is which.' },
+              { kind: 'everyday', body: 'Managing a home renovation, you fix what is within your budget and skills; a structural problem that needs council approval you escalate to the professionals. Knowing your limits is part of doing it well.' },
+              { kind: 'business', body: 'Maya’s project hits a risk that would blow the fixed budget. It is beyond her authority to fund, so she escalates it to the sponsor with options — not as a failure, but as the right call for a risk that outgrew the project.' },
+              { kind: 'real', body: 'On site, a weather risk to the schedule is managed by resequencing (within the team’s control); a risk that the whole funding envelope is too tight is escalated to the program, which can move money a single project cannot.' },
+              { kind: 'callout', body: '<strong>Key idea:</strong> judge risks by scope/schedule/cost, handle what you can fund and control, and escalate the rest — escalation is a correct move, not a failure.' }
+            ],
+            check: {
+              scenario: 'A site manager faces a risk that would breach the project’s fixed budget. They have no authority to release more funds.',
+              prompts: [
+                { q: 'What should the manager do, and is it a failure?', model: 'Escalate it to the level that can fund or resolve it (program/sponsor), with options. It is not a failure — it is the correct move for a risk beyond the project’s control or authority.' },
+                { q: 'How does judging by scope/schedule/cost help on the ground?', model: 'It makes the threat concrete — you know exactly which promise is at risk and can target the response (resequence for schedule, value-engineer for cost, etc.).' }
+              ]
+            },
+            quiz: [
+              { q: 'At project level, risks are judged by which they threaten:', options: ['People, process, profit', 'Scope, schedule, cost', 'Past, present, future', 'Risk, issue, benefit'], answer: 1, explain: 'Scope, schedule and cost are the project’s core promises.' },
+              { q: 'Escalating a risk you cannot fund or control is…', options: ['A sign of failure', 'The correct move — sending it to who can resolve it', 'Always avoidable', 'Only for critical risks'], answer: 1, explain: 'Escalation routes a risk to the level with the authority or budget to own it.' }
+            ],
+            source: 'Guide ch. 7'
+          },
+          /* ---- L4.5 ---- */
+          {
+            id: 'p5', title: 'Management Reporting', minutes: 7, icon: I.chart,
+            summary: 'Give leaders a clear, shared view of exposure.',
+            objectives: ['Tie every High/Critical risk to an owner, response and cost', 'Bind each percentile to an action', 'Report the P50–P80 gap like money'],
+            sections: [
+              { kind: 'concept', heading: 'Exposure leaders can act on', body: 'Management reporting at the top gives leaders one clear, shared view of exposure — and crucially, a set of decisions. Every <strong>High</strong> and <strong>Critical</strong> risk arrives with an owner, a response and a cost, so the report is a basis for action, not just awareness.' },
+              { kind: 'simple', body: 'The discipline is binding numbers to actions. Each <strong>percentile binds to an action</strong>: fund to P80, hold the P50–P80 gap as a declared reserve, and name who releases it and when. The gap between P50 and P80 is treated and reported <em>like money</em> — because it is.' },
+              { kind: 'everyday', body: 'A good household update is not "we might need more money" — it is "the likely cost is £3k, but set aside £4k to be safe; I will draw it only if the boiler fails". A number, a reserve and a trigger.' },
+              { kind: 'business', body: 'Maya’s board pack lists each Critical risk with owner, response, cost and the contingency it draws on. The P50–P80 gap (₹1.1 crore) is shown as a held reserve with a named release authority — leaders see exactly what is covered.' },
+              { kind: 'real', body: 'On a major programme, management reporting presents exposure against the P80, the owned reserve for the P50–P80 gap, and the few decisions due this period. Leaders act on figures tied to actions, not vague warnings.' },
+              { kind: 'callout', body: '<strong>Remember:</strong> every High/Critical risk gets an owner, response and cost; each percentile binds to an action; and the P50–P80 gap is held and reported like real money.' }
+            ],
+            check: {
+              scenario: 'A leadership report says "there is significant risk to the budget this year" but gives no owners, costs or reserve position.',
+              prompts: [
+                { q: 'Why can’t leaders act on this report?', model: 'It states exposure without owners, responses, costs or a reserve tied to actions — there is nothing concrete to decide or release. Good reporting binds each risk to an owner, response and cost.' },
+                { q: 'How should the P50–P80 gap be presented?', model: 'As a declared, owned reserve — a specific amount of money (and/or time) held against that confidence gap, with a named person who can release it and a trigger for doing so.' }
+              ]
+            },
+            quiz: [
+              { q: 'In top-level management reporting, every High/Critical risk should carry…', options: ['Just a colour', 'An owner, a response and a cost', 'Only a score', 'A paragraph of history'], answer: 1, explain: 'Owner + response + cost makes the report actionable.' },
+              { q: 'The P50–P80 gap should be reported…', options: ['As a rough guess', 'Like money — a held, owned reserve with a release trigger', 'Not at all', 'Only to auditors'], answer: 1, explain: 'It is a real reserve bound to an action and an owner.' }
+            ],
+            source: 'PA practice & Guide ch. 5–7'
+          },
+          /* ---- L4.6 ---- */
+          {
+            id: 'p6', title: 'Escalation and Governance', minutes: 7, icon: I.flag,
+            summary: 'Send a risk to whoever can actually resolve it.',
+            objectives: ['Use thresholds to set clear escalation lines', 'Escalate above the ceiling, every time', 'Track a risk as it climbs the levels'],
+            sections: [
+              { kind: 'concept', heading: 'Clear lines, no heroics', body: 'Escalation works only when the lines are clear in advance. <strong>Thresholds</strong> set them: a defined ceiling above which a risk <em>must</em> go up a level, no debate. This removes ego and guesswork — the number decides, not who is brave enough to raise the alarm.' },
+              { kind: 'simple', body: 'The same risk can climb the levels as its reach grows: <strong>project → program → portfolio → enterprise</strong>. A delay that threatens one project is a project risk; if it threatens several, it is a program risk; if it threatens the company’s strategy, it is an enterprise risk. The risk doesn’t change — its reach does.' },
+              { kind: 'everyday', body: 'A fire alarm has a threshold: past a set smoke level it triggers automatically — no one has to decide to be worried. Escalation thresholds work the same way for risk.' },
+              { kind: 'business', body: 'The bakery chain sets a rule: any risk that could close a shop for more than a day goes straight to head office. The threshold is clear, so a store manager escalates without hesitation or blame.' },
+              { kind: 'real', body: 'On a programme a signalling delay starts as a project risk. As it threatens three stations it becomes a program risk; as it threatens the line’s opening date it rises to portfolio. Governance thresholds trigger each climb automatically.' },
+              { kind: 'callout', body: '<strong>Key idea:</strong> thresholds set clear ceilings; above one, a risk must escalate. The same risk climbs project → program → portfolio → enterprise as its reach grows.' }
+            ],
+            check: {
+              scenario: 'Managers avoid escalating risks because it feels like admitting failure, so big risks sit too long at the wrong level.',
+              prompts: [
+                { q: 'What governance tool removes the hesitation?', model: 'Clear escalation thresholds — a defined ceiling above which a risk must go up, automatically. The number decides, so escalating is a rule, not a personal judgement or an admission of failure.' },
+                { q: 'How can "the same risk" be at different levels over time?', model: 'Its reach grows: a delay threatening one project is a project risk; threatening several makes it a program risk; threatening the strategy makes it an enterprise risk. The risk is the same; the level follows its reach.' }
+              ]
+            },
+            quiz: [
+              { q: 'An escalation threshold is…', options: ['A type of report', 'A defined ceiling above which a risk must go up a level', 'A risk owner', 'A budget'], answer: 1, explain: 'It sets the clear line that triggers escalation, removing hesitation.' },
+              { q: 'As its reach grows, a risk can climb…', options: ['enterprise → project', 'project → program → portfolio → enterprise', 'it never moves', 'owner → auditor'], answer: 1, explain: 'The same risk escalates up the levels as it threatens more.' }
+            ],
+            source: 'Guide ch. 2 & 3'
+          },
+          /* ---- L4.7 ---- */
+          {
+            id: 'p7', title: 'Professional Risk Management Simulation', minutes: 15, icon: I.sim,
+            summary: 'Run risk management for a full organisation — the capstone.',
+            objectives: ['Bring the whole method together on one organisation', 'Make decisions with consequences across roles', 'Know where to practise now'],
+            sections: [
+              { kind: 'concept', heading: 'Everything, at once', body: 'The capstone puts the whole method to work across a full organisation. You interact with roles, receive departmental updates, request information and make decisions that carry consequences — identification, assessment, response, ownership, escalation and governance all live at the same time.' },
+              { kind: 'simple', body: 'This lesson is the bridge to practice. It ties together everything from Levels 1–4: the language and life cycle (L1), the core process (L2), analysis and governance (L3), and the organisational view (L4). The test is no longer "do you know the steps?" but "can you run them together under pressure?".' },
+              { kind: 'everyday', body: 'It is the difference between knowing the rules of driving and actually driving in traffic — every skill applied together, in real time, with consequences.' },
+              { kind: 'business', body: 'Running the simulated organisation, you might escalate a supplier risk from Procurement, fund a contingency to P80, and chair a workshop — feeling how the pieces interact, and where a wrong call cascades.' },
+              { kind: 'real', body: 'A beginner version of this organisational simulation is available now in the <strong>Simulation Centre</strong>, with ten scenarios to practise the decision flow. The full multi-role organisational simulation is the capstone of this release track.' },
+              { kind: 'callout', body: '<strong>Where to practise now:</strong> the Simulation Centre holds interactive scenarios that exercise the full identify → assess → prioritise → own → respond → document flow with honest, decision-based feedback.' }
+            ],
+            check: {
+              scenario: 'A learner has finished Levels 1–4 and asks "how do I know I can actually DO this, not just recite it?"',
+              prompts: [
+                { q: 'What does the capstone simulation test that lessons cannot?', model: 'Whether you can run the whole method together, in real time, with consequences — identification, assessment, response, ownership, escalation and governance at once — rather than recalling steps one at a time.' },
+                { q: 'Where can the learner practise the decision flow right now?', model: 'The Simulation Centre — it has interactive scenarios exercising the full identify → assess → prioritise → own → respond → document flow with honest, decision-based feedback.' }
+              ]
+            },
+            quiz: [
+              { q: 'The professional simulation mainly tests your ability to…', options: ['Recite the seven steps', 'Run the whole method together, under pressure, with consequences', 'Write a report', 'Name the glossary'], answer: 1, explain: 'It is applied practice — all the pieces at once, not isolated recall.' },
+              { q: 'Where can you practise the full decision flow today?', options: ['Nowhere yet', 'The Simulation Centre', 'The glossary', 'The Monte Carlo Lab only'], answer: 1, explain: 'The Simulation Centre offers interactive scenarios with decision-based feedback.' }
+            ],
+            source: 'Simulation Centre'
+          }
         ]
       }
     ],
