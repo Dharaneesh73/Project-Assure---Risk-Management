@@ -119,12 +119,22 @@ window.RM = window.RM || {};
         '<div class="card-title">' + icTitle(I.path, 'Your four-level path') + '</div>' +
         '<div class="grid cols-4">' + levelCards + '</div>' +
         '<button class="btn btn-secondary mt-4" id="dashPath">Open Learning Path</button>' +
+      '</div>' +
+      '<div class="card pad-lg mt-6 reveal in" style="border:1px solid #BAE6FD;background:var(--color-info-bg)">' +
+        '<div class="flex-between" style="flex-wrap:wrap;gap:12px">' +
+          '<div style="max-width:62ch"><div class="flex" style="gap:8px;align-items:center"><span class="lesson-ic" style="width:34px;height:34px">' + I.target + '</span>' +
+            '<strong style="font-family:var(--font-head);font-size:16px">Monte Carlo Simulation (QSRA / QCRA)</strong>' +
+            '<span class="sim-lvl lvl-adv">Professional</span></div>' +
+            '<p class="muted" style="margin:8px 0 0;font-size:13px">Run thousands of iterations on three-point estimates and discrete risks to get P50/P80/P90, an S-curve, a histogram and a tornado — the quantitative side of Project Assure’s risk services.</p></div>' +
+          '<button class="btn btn-primary" id="dashMC" style="flex:none">Run a simulation ' + I.arrowRight + '</button>' +
+        '</div>' +
       '</div>';
 
     var r;
     if ((r = c.querySelector('#dashResume'))) r.addEventListener('click', function () { go('#/lesson/' + nx.levelId + '/' + nx.lesson.id); });
     if ((r = c.querySelector('#dashSim'))) r.addEventListener('click', function () { go('#/simulation'); });
     if ((r = c.querySelector('#dashPath'))) r.addEventListener('click', function () { go('#/path'); });
+    if ((r = c.querySelector('#dashMC'))) r.addEventListener('click', function () { go('#/montecarlo'); });
   };
 
   function statCard(ic, val, label) {
@@ -866,9 +876,15 @@ window.RM = window.RM || {};
       '<p class="muted" style="margin:6px 0 0;font-size:13px;max-width:62ch">The original organisation-wide simulation: read live departmental updates, separate risk from noise, score on the 5×5 and decide with consequences.</p></div>' +
       '<button class="btn btn-secondary" id="simMeridianBtn" style="flex:none">Open capstone ' + I.arrowRight + '</button></div></div>';
 
+    html += '<div class="card pad-lg reveal in" style="border:1px solid #BAE6FD;background:var(--color-info-bg);margin-top:14px"><div class="flex-between" style="flex-wrap:wrap;gap:12px">' +
+      '<div><strong style="font-family:var(--font-head);font-size:16px">' + I.target + ' Monte Carlo Risk Lab (QSRA / QCRA)</strong>' +
+      '<p class="muted" style="margin:6px 0 0;font-size:13px;max-width:62ch">Go quantitative: three-point estimates, discrete risks and thousands of iterations → P50/P80/P90, an S-curve, a histogram and a tornado. The professional-level companion to these scenarios.</p></div>' +
+      '<button class="btn btn-primary" id="simMCBtn" style="flex:none">Open the Lab ' + I.arrowRight + '</button></div></div>';
+
     c.innerHTML = html;
     c.querySelectorAll('[data-sim]').forEach(function (b) { b.addEventListener('click', function () { go('#/simulation/' + b.dataset.sim); }); });
     c.querySelector('#simMeridianBtn').addEventListener('click', function () { go('#/simulation/meridian'); });
+    c.querySelector('#simMCBtn').addEventListener('click', function () { go('#/montecarlo'); });
   };
 
   // ---- The interactive engine for one scenario ----
