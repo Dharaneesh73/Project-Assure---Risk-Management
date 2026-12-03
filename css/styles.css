@@ -694,32 +694,40 @@ img { max-width: 100%; display: block; }
 }
 
 /* ============================================================
-   Collapsible sidebar (desktop) — one persistent toggle button.
-   Collapsed: the sidebar hides and the main content (and the
-   Monte Carlo dashboard) reflow to use the reclaimed width.
+   Collapsible sidebar (desktop) — collapses to an ICON RAIL.
+   Icons stay visible; labels, brand text and footer hide; the
+   main content (and the Monte Carlo dashboard) reflow wider.
    ============================================================ */
-.nav-collapse-btn { display: none; }
-.sidebar { transition: flex-basis 220ms ease, width 220ms ease, padding 220ms ease; }
-@media (min-width: 761px) {
-  .nav-collapse-btn {
-    position: fixed; top: 15px; z-index: 65;
-    width: 34px; height: 34px; border-radius: var(--radius-sm);
-    display: inline-flex; align-items: center; justify-content: center;
-    cursor: pointer; padding: 0;
-    transition: left 240ms ease, background var(--dur), color var(--dur), border-color var(--dur);
-  }
-  .nav-collapse-btn svg { display: block; }
-  body:not(.nav-collapsed) .nav-collapse-btn { left: 210px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); color: #fff; }
-  body:not(.nav-collapsed) .nav-collapse-btn:hover { background: rgba(255,255,255,.24); }
-  body.nav-collapsed .nav-collapse-btn { left: 12px; background: #fff; border: 1px solid var(--color-border-strong); color: var(--color-primary); box-shadow: var(--shadow-sm); }
-  body.nav-collapsed .nav-collapse-btn:hover { border-color: var(--color-accent); color: var(--color-accent-700); }
+.sidebar-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: 0 var(--space-1) var(--space-5); }
+.brand { padding: 0; flex: 1 1 auto; min-width: 0; }
+.nav-collapse-btn {
+  display: none; flex: none; width: 30px; height: 30px; border-radius: var(--radius-sm);
+  align-items: center; justify-content: center; cursor: pointer; padding: 0;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); color: #CBD5E1;
+  transition: background var(--dur), color var(--dur), border-color var(--dur);
+}
+.nav-collapse-btn:hover { background: rgba(255,255,255,.2); color: #fff; }
+.nav-collapse-btn svg { display: block; transition: transform 240ms ease; }
+.sidebar, .main { transition: flex-basis 220ms ease, width 220ms ease, padding 220ms ease; }
 
-  body.nav-collapsed .sidebar { flex-basis: 0; width: 0; min-width: 0; padding-left: 0; padding-right: 0; overflow: hidden; border: none; }
-  body.nav-collapsed .main { padding-left: 56px; }
+@media (min-width: 761px) {
+  .nav-collapse-btn { display: inline-flex; }
+
+  body.nav-collapsed .sidebar { flex-basis: 74px; width: 74px; padding-left: 10px; padding-right: 10px; }
+  body.nav-collapsed .sidebar-top { flex-direction: column; align-items: center; justify-content: flex-start; gap: var(--space-3); padding-bottom: var(--space-4); }
+  body.nav-collapsed .brand { flex: none; justify-content: center; }
+  body.nav-collapsed .brand-text { display: none; }
+  body.nav-collapsed .nav-collapse-btn svg { transform: rotate(180deg); }
+  body.nav-collapsed .nav { align-items: stretch; }
+  body.nav-collapsed .nav-item { justify-content: center; padding: 11px 0; gap: 0; position: relative; }
+  body.nav-collapsed .nav-item .nav-label { display: none; }
+  body.nav-collapsed .nav-item svg { opacity: 1; }
+  body.nav-collapsed .nav-badge { position: absolute; top: 2px; right: 13px; margin: 0; font-size: 10px; line-height: 1.5; padding: 0 5px; }
+  body.nav-collapsed .sidebar-foot { display: none; }
   body.nav-collapsed .view { max-width: 1560px; }
 }
 .welcome-mode .nav-collapse-btn { display: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
-  .sidebar, .nav-collapse-btn { transition: none !important; }
+  .sidebar, .main, .nav-collapse-btn svg { transition: none !important; }
 }

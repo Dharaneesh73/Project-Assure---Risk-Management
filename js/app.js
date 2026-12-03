@@ -79,7 +79,7 @@ window.RM = window.RM || {};
     buildNav: function () {
       var nav = document.getElementById('nav');
       nav.innerHTML = NAV.map(function (n) {
-        return '<button class="nav-item" data-route="' + n.route + '">' + n.icon + '<span>' + U.esc(n.label) + '</span><span class="nav-badge" data-badge="' + n.route + '" hidden></span></button>';
+        return '<button class="nav-item" data-route="' + n.route + '" title="' + U.esc(n.label) + '">' + n.icon + '<span class="nav-label">' + U.esc(n.label) + '</span><span class="nav-badge" data-badge="' + n.route + '" hidden></span></button>';
       }).join('');
       nav.querySelectorAll('.nav-item').forEach(function (b) {
         b.addEventListener('click', function () { Router.go(b.dataset.route); });
