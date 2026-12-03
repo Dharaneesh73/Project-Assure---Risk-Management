@@ -12,6 +12,7 @@ window.RM = window.RM || {};
     { route: '#/exercises', label: 'Practical Exercises', icon: I.dumbbell },
     { route: '#/simulation', label: 'Simulation Centre', icon: I.sim },
     { route: '#/montecarlo', label: 'Monte Carlo Lab', icon: I.target },
+    { route: '#/mc-dashboard', label: 'Monte Carlo Dashboard', icon: I.chart },
     { route: '#/documentation', label: 'Documentation Centre', icon: I.docs },
     { route: '#/progress', label: 'Progress & Assessment', icon: I.chart },
     { route: '#/library', label: 'Reference Library', icon: I.library }
@@ -52,6 +53,7 @@ window.RM = window.RM || {};
             else V.simulation(view);
             break;
           case 'montecarlo': V.montecarlo(view); break;
+          case 'mc-dashboard': V.mcDashboard(view); break;
           case 'documentation': V.documentation(view); break;
           case 'document': V.document(view, parts[1]); break;
           case 'lesson': V.lesson(view, parts[1], parts[2]); break;
