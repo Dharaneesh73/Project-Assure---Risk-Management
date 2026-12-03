@@ -731,3 +731,39 @@ img { max-width: 100%; display: block; }
 @media (prefers-reduced-motion: reduce) {
   .sidebar, .main, .nav-collapse-btn svg { transition: none !important; }
 }
+
+/* ============================================================
+   Monte Carlo Dashboard — compact density so both examples fit
+   on screen with minimal scrolling (numiqo-like). Overrides the
+   base .mcd-* spacing; applies to the shop and reservoir alike.
+   ============================================================ */
+.mcd-widget { padding: 16px 18px; margin-bottom: 14px; }
+.mcd-intro { padding: 14px 18px; margin-bottom: 14px; }
+.mcd-intro p { font-size: 13.5px; margin: 0 0 8px; }
+.mcd-steps { gap: 10px; margin-top: 10px; }
+.mcd-step { padding: 9px 11px; font-size: 12px; }
+.mcd-step .n { width: 22px; height: 22px; }
+.mcd-lead { font-size: 13px; margin: 2px 0 10px; }
+.mcd-controls { padding: 9px 10px; margin-bottom: 10px; gap: 6px; }
+.mcd-toggle { margin-bottom: 10px; }
+.mcd-flow { gap: 10px; margin-bottom: 12px; }
+.mcd-col { padding: 11px 12px; }
+.mcd-col h4 { margin-bottom: 9px; }
+.mcd-input { margin-bottom: 8px; }
+.mcd-fields { line-height: 1.7; }
+.mcd-draw { margin-top: 9px; }
+.mcd-two { gap: 12px; margin-bottom: 12px; }
+.mcd-chart { padding: 9px 11px; }
+.mcd-chart.wide { margin-bottom: 12px; }
+.mcd-chart-h { font-size: 12.5px; margin-bottom: 4px; }
+.mcd-legend { margin-top: 4px; font-size: 10.5px; gap: 10px; }
+.mcd-stats { gap: 7px; margin-bottom: 12px; }
+.mcd-stat { padding: 8px 6px; }
+.mcd-stat .k { min-height: 20px; font-size: 9.5px; }
+.mcd-stat .val { font-size: 15px; }
+.mcd-prob { padding: 12px 10px; }
+.mcd-prob-val { font-size: 32px; }
+.mcd-prob-k { margin-top: 4px; }
+.mcd-sub { padding-top: 11px; }
+.mcd-widget .callout { margin: 10px 0 0; padding: 10px 12px; font-size: 13px; }
+.mcd-svg { max-height: 300px; }

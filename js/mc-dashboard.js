@@ -62,7 +62,7 @@ window.RM = window.RM || {};
      ============================================================ */
   function histogramSVG(sorted, opts) {
     opts = opts || {};
-    var W = 560, H = 234, padL = 46, padR = 14, padT = 26, padB = 38;
+    var W = 620, H = 196, padL = 46, padR = 12, padT = 22, padB = 32;
     if (!sorted.length) return '<svg class="mcd-svg" viewBox="0 0 ' + W + ' ' + H + '"><text x="' + (W / 2) + '" y="' + (H / 2) + '" text-anchor="middle" class="mcd-empty-txt">Run a draw to build the distribution</text></svg>';
     var h = MC.histogram(sorted, opts.bins || 32);
     var iw = W - padL - padR, ih = H - padT - padB;
@@ -100,7 +100,7 @@ window.RM = window.RM || {};
 
   function scurveSVG(sorted, threshold, opts) {
     opts = opts || {};
-    var W = 560, H = 210, padL = 46, padR = 14, padT = 14, padB = 40;
+    var W = 620, H = 178, padL = 46, padR = 12, padT = 14, padB = 32;
     if (!sorted.length) return '<svg class="mcd-svg" viewBox="0 0 ' + W + ' ' + H + '"><text x="' + (W / 2) + '" y="' + (H / 2) + '" text-anchor="middle" class="mcd-empty-txt">Cumulative probability appears here</text></svg>';
     var iw = W - padL - padR, ih = H - padT - padB;
     var x0 = sorted[0], x1 = sorted[sorted.length - 1], span = (x1 - x0) || 1, fmt = opts.fmt || fmtInt;
@@ -146,7 +146,7 @@ window.RM = window.RM || {};
   }
 
   function reservoirSVG(paths, cur, cfg) {
-    var W = 560, H = 250, padL = 50, padR = 14, padT = 14, padB = 34;
+    var W = 1040, H = 234, padL = 52, padR = 16, padT = 14, padB = 30;
     var iw = W - padL - padR, ih = H - padT - padB;
     var days = cfg.days, cap = cfg.cap;
     var sx = function (dd) { return padL + dd / days * iw; };
