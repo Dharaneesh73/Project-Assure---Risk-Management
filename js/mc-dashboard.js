@@ -370,11 +370,11 @@ window.RM = window.RM || {};
       consMean: 250, consSd: 40,
       seed: 777, rng: null,
       paths: [], total: 0, empty: 0,
-      cur: null, running: false
+      cur: null, running: false, lastStep: null
     };
     R.rng = MC.mulberry32(R.seed >>> 0);
 
-    function reset() { R.rng = MC.mulberry32(R.seed >>> 0); R.paths = []; R.total = 0; R.empty = 0; R.cur = null; }
+    function reset() { R.rng = MC.mulberry32(R.seed >>> 0); R.paths = []; R.total = 0; R.empty = 0; R.cur = null; R.lastStep = null; }
 
     function oneDay(level) {
       var rain = (R.rng() < R.rainProb) ? expo(R.rng, R.rainMean) : 0;
@@ -383,21 +383,26 @@ window.RM = window.RM || {};
       var empty = false;
       if (nl > R.cap) nl = R.cap;
       if (nl <= 0) { nl = 0; empty = true; }
-      return { level: nl, empty: empty };
+      return { level: nl, empty: empty, rain: rain, cons: cons };
     }
 
     function runPath() {
-      var level = R.start, levels = [level], empty = false;
-      for (var d = 1; d <= R.days; d++) { var r = oneDay(level); level = r.level; if (r.empty) empty = true; levels.push(level); }
+      var level = R.start, levels = [level], empty = false, last = null;
+      for (var d = 1; d <= R.days; d++) {
+        var prev = level, r = oneDay(level); level = r.level; if (r.empty) empty = true; levels.push(level);
+        last = { day: d, yesterday: prev, rain: r.rain, cons: r.cons, level: level };
+      }
       R.paths.push({ levels: levels, empty: empty });
       if (R.paths.length > 40) R.paths.shift();
       R.total++; if (empty) R.empty++;
+      R.lastStep = last; // breakdown of the final day of the latest path
     }
 
     function stepDay() {
       if (!R.cur || R.cur.day >= R.days) { R.cur = { levels: [R.start], day: 0, level: R.start, empty: false }; }
-      var r = oneDay(R.cur.level); R.cur.level = r.level; R.cur.levels.push(r.level); R.cur.day++;
+      var prev = R.cur.level, r = oneDay(R.cur.level); R.cur.level = r.level; R.cur.levels.push(r.level); R.cur.day++;
       if (r.empty) R.cur.empty = true;
+      R.lastStep = { day: R.cur.day, yesterday: prev, rain: r.rain, cons: r.cons, level: r.level };
       if (R.cur.day >= R.days) { R.paths.push({ levels: R.cur.levels, empty: R.cur.empty }); if (R.paths.length > 40) R.paths.shift(); R.total++; if (R.cur.empty) R.empty++; }
       render();
     }
@@ -435,9 +440,20 @@ window.RM = window.RM || {};
               '<div class="mcd-input"><label>Consumption <span class="mcd-dist">Normal</span></label><div class="mcd-fields">about ' + numField('consMean', R.consMean, 10, 0) + ' ± ' + numField('consSd', R.consSd, 5, 0) + ' m³/day</div></div>' +
             '</div>' +
             '<div class="mcd-col mcd-model"><h4>' + I.trend + ' Model, applied every day</h4>' +
-              '<div class="mcd-eq"><span>yesterday</span><em>+</em><span>rain</span><em>−</em><span>consumption</span></div>' +
+              (R.lastStep
+                ? '<div class="mcd-model-day">Water level after day ' + R.lastStep.day + '</div>' +
+                  '<div class="mcd-draw-vals mcd-water">' +
+                    '<div class="mcd-dv"><span>yesterday</span><b class="mcd-yd mcd-pulse">' + m3(R.lastStep.yesterday) + '</b></div>' +
+                    '<div class="mcd-op">+</div>' +
+                    '<div class="mcd-dv"><span>rain</span><b class="mcd-rn mcd-pulse">' + m3(R.lastStep.rain) + '</b></div>' +
+                    '<div class="mcd-op">−</div>' +
+                    '<div class="mcd-dv"><span>consumption</span><b class="mcd-cn mcd-pulse">' + m3(R.lastStep.cons) + '</b></div>' +
+                    '<div class="mcd-op">=</div>' +
+                    '<div class="mcd-dv out"><span>level</span><b class="mcd-pulse">' + m3(R.lastStep.level) + '</b></div>' +
+                  '</div>'
+                : '<div class="mcd-eq"><span>yesterday</span><em>+</em><span>rain</span><em>−</em><span>consumption</span></div>' +
+                  '<p class="mcd-note" style="margin-top:8px">Press <strong>Step 1 day</strong> to watch one day unfold, or run whole paths.</p>') +
               '<p class="mcd-note">Capped at ' + m3(R.cap) + ' — extra rain overflows. If it hits 0 the reservoir has run empty.</p>' +
-              (R.cur ? '<div class="mcd-draw"><div class="mcd-draw-vals"><div class="mcd-dv out"><span>Day ' + R.cur.day + ' level</span><b class="mcd-pulse">' + m3(R.cur.level) + '</b></div></div></div>' : '') +
             '</div>' +
             '<div class="mcd-col"><h4>' + I.chart + ' Output</h4>' +
               '<div class="mcd-prob ' + (pEmpty > 0.1 ? 'risk' : 'good') + '"><div class="mcd-prob-val">' + (R.total ? pct(pEmpty) : '–') + '</div><div class="mcd-prob-k">Runs empty within 100 days</div></div>' +

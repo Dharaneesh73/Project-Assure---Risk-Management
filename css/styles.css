@@ -767,3 +767,12 @@ img { max-width: 100%; display: block; }
 .mcd-sub { padding-top: 11px; }
 .mcd-widget .callout { margin: 10px 0 0; padding: 10px 12px; font-size: 13px; }
 .mcd-svg { max-height: 300px; }
+
+/* Reservoir MODEL card — live per-day breakdown (yesterday + rain − consumption) */
+.mcd-model-day { font-family: var(--font-head); font-weight: 700; font-size: 15px; color: var(--color-primary); text-align: center; margin-bottom: 10px; }
+.mcd-water { justify-content: center; }
+.mcd-water .mcd-dv { align-items: center; text-align: center; }
+.mcd-water .mcd-dv b { font-size: 15px; }
+.mcd-dv b.mcd-yd { color: var(--color-cyan-700); }
+.mcd-dv b.mcd-rn { color: var(--color-accent-700); }
+.mcd-dv b.mcd-cn { color: var(--color-warn); }
