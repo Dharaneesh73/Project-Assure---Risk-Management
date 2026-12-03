@@ -122,6 +122,25 @@ window.RM = window.RM || {};
         App.setSidebar(!document.getElementById('sidebar').classList.contains('open'));
       });
       document.getElementById('scrim').addEventListener('click', function () { App.setSidebar(false); });
+
+      // Desktop collapsible sidebar — one toggle button; state persists.
+      var collapseBtn = document.getElementById('navCollapse');
+      if (collapseBtn) {
+        var KEY = 'pa_rm_navcollapsed';
+        var apply = function (on) {
+          document.body.classList.toggle('nav-collapsed', on);
+          collapseBtn.setAttribute('aria-pressed', String(on));
+          collapseBtn.title = on ? 'Expand sidebar' : 'Collapse sidebar';
+        };
+        var stored = '0';
+        try { stored = localStorage.getItem(KEY) || '0'; } catch (e) {}
+        apply(stored === '1');
+        collapseBtn.addEventListener('click', function () {
+          var on = !document.body.classList.contains('nav-collapsed');
+          apply(on);
+          try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {}
+        });
+      }
     },
     boot: function () {
       S.load();

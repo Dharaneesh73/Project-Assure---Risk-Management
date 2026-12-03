@@ -115,6 +115,7 @@ img { max-width: 100%; display: block; }
   display: flex; flex-direction: column;
   padding: var(--space-5) var(--space-4);
   z-index: 60;
+  overflow: hidden; /* clip content so it never spills during the collapse/expand width transition */
 }
 .brand { display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-2) var(--space-5); }
 .brand-mark {
@@ -687,4 +688,38 @@ img { max-width: 100%; display: block; }
   .mcd-steps { grid-template-columns: 1fr; }
   .mcd-stats { grid-template-columns: repeat(3, 1fr); }
   .mcd-counter { margin-left: 0; }
+}
+@media (max-width: 560px) {
+  .mcd-stats { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ============================================================
+   Collapsible sidebar (desktop) — one persistent toggle button.
+   Collapsed: the sidebar hides and the main content (and the
+   Monte Carlo dashboard) reflow to use the reclaimed width.
+   ============================================================ */
+.nav-collapse-btn { display: none; }
+.sidebar { transition: flex-basis 220ms ease, width 220ms ease, padding 220ms ease; }
+@media (min-width: 761px) {
+  .nav-collapse-btn {
+    position: fixed; top: 15px; z-index: 65;
+    width: 34px; height: 34px; border-radius: var(--radius-sm);
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; padding: 0;
+    transition: left 240ms ease, background var(--dur), color var(--dur), border-color var(--dur);
+  }
+  .nav-collapse-btn svg { display: block; }
+  body:not(.nav-collapsed) .nav-collapse-btn { left: 210px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); color: #fff; }
+  body:not(.nav-collapsed) .nav-collapse-btn:hover { background: rgba(255,255,255,.24); }
+  body.nav-collapsed .nav-collapse-btn { left: 12px; background: #fff; border: 1px solid var(--color-border-strong); color: var(--color-primary); box-shadow: var(--shadow-sm); }
+  body.nav-collapsed .nav-collapse-btn:hover { border-color: var(--color-accent); color: var(--color-accent-700); }
+
+  body.nav-collapsed .sidebar { flex-basis: 0; width: 0; min-width: 0; padding-left: 0; padding-right: 0; overflow: hidden; border: none; }
+  body.nav-collapsed .main { padding-left: 56px; }
+  body.nav-collapsed .view { max-width: 1560px; }
+}
+.welcome-mode .nav-collapse-btn { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar, .nav-collapse-btn { transition: none !important; }
 }

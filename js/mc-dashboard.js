@@ -62,7 +62,7 @@ window.RM = window.RM || {};
      ============================================================ */
   function histogramSVG(sorted, opts) {
     opts = opts || {};
-    var W = 560, H = 230, padL = 46, padR = 14, padT = 14, padB = 40;
+    var W = 560, H = 234, padL = 46, padR = 14, padT = 26, padB = 38;
     if (!sorted.length) return '<svg class="mcd-svg" viewBox="0 0 ' + W + ' ' + H + '"><text x="' + (W / 2) + '" y="' + (H / 2) + '" text-anchor="middle" class="mcd-empty-txt">Run a draw to build the distribution</text></svg>';
     var h = MC.histogram(sorted, opts.bins || 32);
     var iw = W - padL - padR, ih = H - padT - padB;
@@ -86,15 +86,14 @@ window.RM = window.RM || {};
     var thrLine = '';
     if (thr != null && thr >= x0 && thr <= x1) {
       var tpx = sx(thr);
-      thrLine = '<line class="mcd-thr" x1="' + tpx.toFixed(1) + '" y1="' + padT + '" x2="' + tpx.toFixed(1) + '" y2="' + (padT + ih) + '"/>' +
-        '<text class="mcd-thr-l" x="' + clamp(tpx, padL + 2, W - padR - 2).toFixed(1) + '" y="' + (padT + 10) + '" text-anchor="middle">target</text>';
+      thrLine = '<line class="mcd-thr" x1="' + tpx.toFixed(1) + '" y1="' + padT + '" x2="' + tpx.toFixed(1) + '" y2="' + (padT + ih) + '"/>';
     }
-    // percentile markers
+    // percentile markers — labels sit ABOVE the plot so they never collide with the x-axis
     var pm = '';
     (opts.marks || []).forEach(function (mk) {
       var px = sx(mk.v); if (mk.v < x0 || mk.v > x1) return;
       pm += '<line class="mcd-pmark" x1="' + px.toFixed(1) + '" y1="' + padT + '" x2="' + px.toFixed(1) + '" y2="' + (padT + ih) + '"/>' +
-        '<text class="mcd-pmark-l" x="' + clamp(px, padL + 8, W - padR - 8).toFixed(1) + '" y="' + (padT + ih + 24) + '" text-anchor="middle">' + mk.label + '</text>';
+        '<text class="mcd-pmark-l" x="' + clamp(px, padL + 10, W - padR - 10).toFixed(1) + '" y="14" text-anchor="middle">' + mk.label + '</text>';
     });
     return '<svg class="mcd-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img">' + ticks + bars + pm + thrLine + '</svg>';
   }
