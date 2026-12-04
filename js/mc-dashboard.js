@@ -483,31 +483,182 @@ window.RM = window.RM || {};
   }
 
   /* ============================================================
-     MAIN VIEW
+     EXAMPLE 3 — CONSTRUCTION PROJECT COST (QCRA-style)
      ============================================================ */
-  V.mcDashboard = function (c) {
-    c.innerHTML =
-      pageHead('Monte Carlo Dashboard', 'Watch a simulation build up draw by draw — the clearest way to see how uncertainty turns into a range of outcomes and real risk numbers.') +
-      '<div class="card pad-lg mcd-intro reveal in">' +
-        '<div class="card-title">' + icTitle(I.bulb, 'What is a Monte Carlo simulation?') + '</div>' +
-        '<p>When several inputs are uncertain, you cannot work out one tidy answer. Monte Carlo takes a different route: it draws a <strong>random value for each input</strong>, runs them through a <strong>model</strong>, and records the <strong>result</strong>. Do that thousands of times and the pile of results becomes a <strong>distribution</strong> — the full picture of what could happen and how likely each outcome is.</p>' +
-        '<div class="mcd-steps">' +
-          '<div class="mcd-step"><span class="n">1</span><div><strong>Describe the uncertainty.</strong> Give each input a distribution (a range and a shape), not a single guess.</div></div>' +
-          '<div class="mcd-step"><span class="n">2</span><div><strong>Draw &amp; run.</strong> Pick random values, push them through the model, keep the result.</div></div>' +
-          '<div class="mcd-step"><span class="n">3</span><div><strong>Repeat &amp; read.</strong> After many draws, read the percentiles (P10/P50/P80/P90) and the chance of exceeding a threshold.</div></div>' +
-        '</div>' +
+  function mountProject(host) {
+    var P = {
+      items: [
+        { id: 'gw', name: 'Groundworks', min: 80, mode: 100, max: 140 },
+        { id: 'st', name: 'Structure', min: 150, mode: 180, max: 240 },
+        { id: 'me', name: 'MEP services', min: 120, mode: 150, max: 210 },
+        { id: 'fn', name: 'Finishes & fit-out', min: 70, mode: 90, max: 130 }
+      ],
+      risk: { prob: 40, min: 10, mode: 20, max: 35 },
+      budget: 600, seed: 4242, rng: null,
+      totals: [], per: {}, last: null
+    };
+    function reset() { P.rng = MC.mulberry32(P.seed >>> 0); P.totals = []; P.per = { risk: [] }; P.items.forEach(function (it) { P.per[it.id] = []; }); P.last = null; }
+    reset();
+    function money(v) { return '₹' + fmtInt(v) + ' lakh'; }
+
+    function oneDraw() {
+      var total = 0, parts = {};
+      P.items.forEach(function (it) { var v = triangular(P.rng, it.min, it.mode, it.max); parts[it.id] = v; P.per[it.id].push(v); total += v; });
+      var rk = (P.rng() < P.risk.prob / 100) ? triangular(P.rng, P.risk.min, P.risk.mode, P.risk.max) : 0;
+      P.per.risk.push(rk); total += rk;
+      P.totals.push(total); P.last = { parts: parts, risk: rk, total: total };
+    }
+    function run(n) { for (var k = 0; k < n; k++) oneDraw(); render(); }
+    function field(it, k) { return '<input class="mcd-field" type="number" data-it="' + it.id + '" data-k="' + k + '" value="' + it[k] + '" step="5" min="0">'; }
+    function rfield(k, step) { return '<input class="mcd-field" type="number" data-risk="' + k + '" value="' + P.risk[k] + '" step="' + (step || 1) + '" min="0">'; }
+
+    function render() {
+      var arr = P.totals, st = arr.length ? stats(arr) : null;
+      var over = st ? (1 - probBelow(st.sorted, P.budget)) : 0;
+      var L = P.last;
+
+      var drawHtml = L
+        ? '<div class="mcd-draw-vals mcd-water">' +
+            P.items.map(function (it) { return '<div class="mcd-dv"><span>' + esc(it.name.split(' ')[0]) + '</span><b class="mcd-pulse">' + fmtInt(L.parts[it.id]) + '</b></div>'; }).join('<div class="mcd-op">+</div>') +
+            '<div class="mcd-op">+</div><div class="mcd-dv"><span>risk</span><b class="mcd-rn mcd-pulse">' + fmtInt(L.risk) + '</b></div>' +
+            '<div class="mcd-op">=</div><div class="mcd-dv out"><span>total</span><b class="mcd-pulse">' + money(L.total) + '</b></div>' +
+          '</div>'
+        : '<p class="mcd-note">Each draw samples a cost for every line item, adds the steel-price risk if it fires, and totals them — all in ₹ lakh.</p>';
+
+      var statCards = st
+        ? [['Expected (mean)', money(st.mean)], ['P10 (optimistic)', money(st.p10)], ['P50 (median)', money(st.p50)], ['P80', money(st.p80)], ['P90 (cautious)', money(st.p90)], ['Worst seen', money(st.max)]]
+            .map(function (c) { return '<div class="mcd-stat"><div class="k">' + c[0] + '</div><div class="val">' + c[1] + '</div></div>'; }).join('')
+        : '';
+
+      var torn;
+      if (arr.length >= 100) {
+        var tItems = P.items.map(function (it) { return { name: it.name, corr: MC.spearman(P.per[it.id], arr) }; });
+        tItems.push({ name: 'Steel-price risk', corr: MC.spearman(P.per.risk, arr) });
+        tItems.sort(function (a, b) { return Math.abs(b.corr) - Math.abs(a.corr); });
+        torn = '<div class="mcd-sub"><div class="card-title">' + icTitle(I.trend, 'Which cost drives the total most?') + '</div>' +
+          '<p class="mcd-note">The longest bar is the biggest risk driver — where a firmer quote or tighter control pays off most.</p>' +
+          tornadoSVG(tItems, function (c) { return c.toFixed(2); }) + '</div>';
+      } else {
+        torn = '<div class="mcd-sub"><p class="mcd-note">Run at least 100 draws to reveal the tornado (sensitivity) chart.</p></div>';
+      }
+
+      host.innerHTML =
+        '<section class="card pad-lg mcd-widget">' +
+          '<div class="mcd-eyebrow">Construction · QCRA</div>' +
+          '<div class="card-title">' + icTitle(I.building, 'Will the project stay within budget?') + '</div>' +
+          '<p class="mcd-lead">A building’s cost is the sum of uncertain packages, plus the odd nasty surprise. Rather than a single estimate, simulate thousands of outcomes to see the realistic range — and the chance of busting the budget.</p>' +
+
+          '<div class="mcd-controls">' +
+            [['1', 'Run 1'], ['10', 'Run 10'], ['100', 'Run 100'], ['1000', 'Run 1,000'], ['10000', 'Run 10,000'], ['50000', 'Run All']]
+              .map(function (b) { return '<button class="btn btn-secondary btn-sm mcd-runbtn" data-run="' + b[0] + '">' + b[1] + '</button>'; }).join('') +
+            '<button class="btn btn-ghost btn-sm mcd-runbtn" id="projReset">' + I.refresh + ' Reset</button>' +
+            '<span class="mcd-counter">' + fmtInt(P.totals.length) + ' draws</span>' +
+          '</div>' +
+
+          '<div class="mcd-flow">' +
+            '<div class="mcd-col"><h4>' + I.grid + ' Cost items <span class="mcd-dist">₹ lakh · triangular</span></h4>' +
+              P.items.map(function (it) { return '<div class="mcd-input"><label>' + esc(it.name) + '</label><div class="mcd-fields">min ' + field(it, 'min') + ' likely ' + field(it, 'mode') + ' max ' + field(it, 'max') + '</div></div>'; }).join('') +
+              '<div class="mcd-input"><label>Steel-price surge <span class="mcd-dist">risk</span></label><div class="mcd-fields">' + rfield('prob') + '% chance, +' + rfield('min') + '/' + rfield('mode') + '/' + rfield('max') + ' lakh</div></div>' +
+            '</div>' +
+            '<div class="mcd-col mcd-model"><h4>' + I.trend + ' Model</h4>' +
+              '<div class="mcd-eq"><span>sum of cost items</span><em>+</em><span>risk events</span><em>=</em><strong>total cost</strong></div>' +
+              '<div class="mcd-draw">' + drawHtml + '</div>' +
+            '</div>' +
+            '<div class="mcd-col"><h4>' + I.chart + ' Output</h4>' +
+              '<div class="mcd-prob ' + (over > 0.2 ? 'risk' : 'good') + '"><div class="mcd-prob-val">' + (st ? pct(over) : '–') + '</div><div class="mcd-prob-k">Cost over budget</div><div class="mcd-prob-edit">budget ₹<input class="mcd-field" type="number" data-budget="1" value="' + P.budget + '" step="10"> lakh</div></div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="mcd-two">' +
+            '<div class="mcd-chart"><div class="mcd-chart-h">Distribution of project cost</div>' +
+              histogramSVG(st ? st.sorted : [], { threshold: P.budget, fmt: function (v) { return '₹' + fmtInt(v); }, marks: st ? [{ v: st.p50, label: 'P50' }, { v: st.p80, label: 'P80' }] : [] }) +
+              '<div class="mcd-legend"><span class="sw sw-bar"></span>outcome frequency <span class="sw sw-risk"></span>over budget <span class="sw sw-thr"></span>budget</div></div>' +
+            '<div class="mcd-chart"><div class="mcd-chart-h">Cumulative probability (S-curve)</div>' +
+              scurveSVG(st ? st.sorted : [], P.budget, { fmt: function (v) { return '₹' + fmtInt(v); } }) +
+              '<div class="mcd-legend"><span class="sw sw-line"></span>P(cost ≤ x) — read the budget line to get the overrun risk</div></div>' +
+          '</div>' +
+
+          (st ? '<div class="mcd-stats">' + statCards + '</div>' : '') + torn +
+
+          '<div class="callout"><div><strong>How to use it:</strong> fund to a confidence level, not a single guess. Carrying P80' + (st ? ' (₹' + fmtInt(st.p80) + ' lakh)' : '') + ' as the budget means you’d come in under it 4 times in 5; the gap between P50 and P80 is your contingency, and the tornado shows which package to tighten first.</div></div>' +
+        '</section>';
+      bind();
+    }
+
+    function bind() {
+      host.querySelectorAll('.mcd-runbtn[data-run]').forEach(function (b) { b.addEventListener('click', function () { run(parseInt(b.dataset.run, 10)); }); });
+      var rb = host.querySelector('#projReset'); if (rb) rb.addEventListener('click', function () { reset(); render(); });
+      host.querySelectorAll('.mcd-field').forEach(function (f) {
+        f.addEventListener('change', function () {
+          var val = parseFloat(f.value); if (!isFinite(val)) return;
+          if (f.dataset.budget) { P.budget = val; render(); return; }
+          if (f.dataset.risk) { P.risk[f.dataset.risk] = val; reset(); render(); return; }
+          if (f.dataset.it) { var it = P.items.filter(function (x) { return x.id === f.dataset.it; })[0]; if (it) { it[f.dataset.k] = val; if (it.min > it.max) { var t = it.min; it.min = it.max; it.max = t; } it.mode = clamp(it.mode, it.min, it.max); } reset(); render(); return; }
+        });
+      });
+    }
+    render();
+  }
+
+  /* ============================================================
+     MAIN VIEW — gallery of example cards + per-example detail
+     ============================================================ */
+  var EXAMPLES = [
+    { id: 'shop', no: '01', title: 'Online Shop Revenue', cat: 'Business · product model', level: 'Beginner', lvl: 'beg', icon: I.chart, desc: 'Visitors × buy-rate × order value. Watch revenue build up draw by draw and read the chance of missing a target.' },
+    { id: 'reservoir', no: '02', title: 'Reservoir Over Time', cat: 'Operations · time-series', level: 'Beginner', lvl: 'beg', icon: I.repeat, desc: 'A 100-day path of random rain and steady draw-off. See how often the reservoir runs dry — a day or a path at a time.' },
+    { id: 'project', no: '03', title: 'Project Cost Risk', cat: 'Construction · QCRA', level: 'Intermediate', lvl: 'int', icon: I.building, desc: 'Uncertain cost packages plus a steel-price risk. Find the P80 cost and the chance of busting the budget.' }
+  ];
+
+  var introCard =
+    '<div class="card pad-lg mcd-intro reveal in">' +
+      '<div class="card-title">' + icTitle(I.bulb, 'What is a Monte Carlo simulation?') + '</div>' +
+      '<p>When several inputs are uncertain, you cannot work out one tidy answer. Monte Carlo takes a different route: it draws a <strong>random value for each input</strong>, runs them through a <strong>model</strong>, and records the <strong>result</strong>. Do that thousands of times and the pile of results becomes a <strong>distribution</strong> — the full picture of what could happen and how likely each outcome is.</p>' +
+      '<div class="mcd-steps">' +
+        '<div class="mcd-step"><span class="n">1</span><div><strong>Describe the uncertainty.</strong> Give each input a distribution (a range and a shape), not a single guess.</div></div>' +
+        '<div class="mcd-step"><span class="n">2</span><div><strong>Draw &amp; run.</strong> Pick random values, push them through the model, keep the result.</div></div>' +
+        '<div class="mcd-step"><span class="n">3</span><div><strong>Repeat &amp; read.</strong> After many draws, read the percentiles (P10/P50/P80/P90) and the chance of exceeding a threshold.</div></div>' +
       '</div>' +
-      '<div id="mcdShop" class="reveal in"></div>' +
-      '<div id="mcdRes" class="reveal in"></div>' +
+    '</div>';
+
+  function galleryView(c) {
+    var cards = EXAMPLES.map(function (e) {
+      return '<button class="mcd-ecard reveal in" data-ex="' + e.id + '">' +
+        '<div class="mcd-ecard-top"><span class="mcd-ecard-no">Example ' + e.no + '</span><span class="mcd-ecard-lvl lvl-' + e.lvl + '">' + e.level + '</span></div>' +
+        '<h3>' + icTitle(e.icon, e.title) + '</h3>' +
+        '<div class="mcd-ecard-cat">' + esc(e.cat) + '</div>' +
+        '<p>' + esc(e.desc) + '</p>' +
+        '<span class="mcd-ecard-go">Open example ' + I.arrowRight + '</span>' +
+      '</button>';
+    }).join('');
+    c.innerHTML =
+      pageHead('Monte Carlo Dashboard', 'Interactive, draw-by-draw simulations. Pick an example to open it, run thousands of trials, and read the risk.') +
+      introCard +
+      '<div class="mcd-gallery reveal in">' + cards + '</div>' +
       '<div class="card pad-lg mcd-cta reveal in">' +
-        '<div class="card-title">' + icTitle(I.target, 'Run it on a real project model') + '</div>' +
-        '<p>These two examples teach the idea. To run a Monte Carlo analysis on an actual project — uncertain cost line-items or activity durations, discrete risk events, P80 contingency and a tornado of risk drivers — use the professional tool.</p>' +
+        '<div class="card-title">' + icTitle(I.target, 'Run it on your own project model') + '</div>' +
+        '<p>These examples teach the idea. To run a full Monte Carlo analysis on an actual project — your own cost line-items or activity durations, discrete risk events, P80 contingency and a tornado of risk drivers — use the professional tool.</p>' +
         '<button class="btn btn-primary" id="mcdToLab">Open the Monte Carlo Lab ' + I.arrowRight + '</button>' +
       '</div>';
-
-    mountShop(c.querySelector('#mcdShop'));
-    mountReservoir(c.querySelector('#mcdRes'));
+    c.querySelectorAll('.mcd-ecard').forEach(function (b) { b.addEventListener('click', function () { go('#/mc-dashboard/' + b.dataset.ex); }); });
     var lab = c.querySelector('#mcdToLab'); if (lab) lab.addEventListener('click', function () { go('#/montecarlo'); });
+  }
+
+  function detailView(c, id) {
+    var e = EXAMPLES.filter(function (x) { return x.id === id; })[0];
+    if (!e) { return galleryView(c); }
+    c.innerHTML =
+      '<button class="btn btn-ghost btn-sm reveal in" id="mcdBack" style="margin-bottom:12px">' + I.arrowLeft + ' All examples</button>' +
+      '<div id="mcdHost" class="reveal in"></div>';
+    var back = c.querySelector('#mcdBack'); if (back) back.addEventListener('click', function () { go('#/mc-dashboard'); });
+    var host = c.querySelector('#mcdHost');
+    if (id === 'shop') mountShop(host);
+    else if (id === 'reservoir') mountReservoir(host);
+    else if (id === 'project') mountProject(host);
+  }
+
+  V.mcDashboard = function (c, example) {
+    if (example) detailView(c, example);
+    else galleryView(c);
   };
   RM.views.mcDashboard = V.mcDashboard;
 })(window.RM);

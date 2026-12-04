@@ -53,7 +53,7 @@ window.RM = window.RM || {};
             else V.simulation(view);
             break;
           case 'montecarlo': V.montecarlo(view); break;
-          case 'mc-dashboard': V.mcDashboard(view); break;
+          case 'mc-dashboard': V.mcDashboard(view, parts[1]); break;
           case 'documentation': V.documentation(view); break;
           case 'document': V.document(view, parts[1]); break;
           case 'lesson': V.lesson(view, parts[1], parts[2]); break;
